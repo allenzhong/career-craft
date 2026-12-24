@@ -48,11 +48,11 @@ for skill_dir in "$canonical_skills"/*; do
     echo "Missing frontmatter: $skill_file"
     status=1
   fi
-  if ! rg -q '^name: [a-z0-9-]+$' "$skill_file"; then
+  if ! grep -qE '^name: [a-z0-9-]+$' "$skill_file"; then
     echo "Invalid or missing name: $skill_file"
     status=1
   fi
-  if ! rg -q '^description: .+' "$skill_file"; then
+  if ! grep -qE '^description: .+' "$skill_file"; then
     echo "Missing description: $skill_file"
     status=1
   fi
