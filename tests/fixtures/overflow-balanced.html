@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <title>Overflow balanced fixture</title>
+  <style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Arial, sans-serif; }
+    .page {
+      display: grid;
+      grid-template-columns: 54.6mm 1fr;
+      width: 210mm;
+      height: 297mm;
+      overflow: hidden;
+    }
+    .sidebar { padding: 12mm 6mm; background: #eef1f4; }
+    .main { padding: 12mm 10mm; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <aside class="sidebar"><p>Contact and skills fit this page.</p></aside>
+    <main class="main">
+      <h1>Balanced Candidate</h1>
+      <p>This fixture keeps every .page box inside A4 so the overflow guard must pass.</p>
+    </main>
+  </div>
+</body>
+</html>

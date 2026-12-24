@@ -5,7 +5,7 @@
 # Puppeteer, or WeasyPrint when present. Does not install packages.
 #
 # Usage:
-#   bash scripts/render-pdf.sh path/to/resume.html [path/to/resume.pdf]
+#   bash scripts/render-pdf.sh [--allow-overflow] path/to/resume.html [path/to/resume.pdf]
 #
 # Environment:
 #   CHROME_PATH     Explicit Chrome/Chromium binary
@@ -15,33 +15,66 @@ set -eu
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/render-pdf.sh <resume.html> [resume.pdf]
+Usage: bash scripts/render-pdf.sh [--allow-overflow] <resume.html> [resume.pdf]
 
 Renders a print-ready A4 PDF with selectable text, then (when tools exist):
   pdfinfo     A4 page size and page count
   pdftotext   selectable text and reading-order dump
   pdftoppm    one PNG per page at 150 dpi for visual inspection
+
+Fixed-height .page templates (Fixed Sidebar, Modern Two Column) are checked in
+the browser DOM before export. If a .page, .sidebar, or .main/.column overflows
+its box, the script exits non-zero. Pass --allow-overflow only to inspect a
+clipped draft.
 EOF
 }
 
-if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
-  usage
-  exit 0
-fi
+allow_overflow=0
+positional=()
+while [ "$#" -gt 0 ]; do
+  case "$1" in
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    --allow-overflow)
+      allow_overflow=1
+      shift
+      ;;
+    --)
+      shift
+      while [ "$#" -gt 0 ]; do
+        positional+=("$1")
+        shift
+      done
+      break
+      ;;
+    -*)
+      echo "Unknown option: $1" >&2
+      usage >&2
+      exit 2
+      ;;
+    *)
+      positional+=("$1")
+      shift
+      ;;
+  esac
+done
 
-if [ "$#" -lt 1 ]; then
+if [ "${#positional[@]}" -lt 1 ]; then
   usage >&2
   exit 2
 fi
 
-html_path="$1"
+html_path="${positional[0]}"
+pdf_arg="${positional[1]:-}"
 if [ ! -f "$html_path" ]; then
   echo "HTML file not found: $html_path" >&2
   exit 1
 fi
 
 html_path="$(cd "$(dirname "$html_path")" && pwd)/$(basename "$html_path")"
-pdf_path="${2:-${html_path%.html}.pdf}"
+pdf_path="${pdf_arg:-${html_path%.html}.pdf}"
 pdf_dir="$(dirname "$pdf_path")"
 mkdir -p "$pdf_dir"
 pdf_path="$(cd "$pdf_dir" && pwd)/$(basename "$pdf_path")"
@@ -218,8 +251,314 @@ PY
   return 1
 }
 
+html_has_page_boxes() {
+  grep -Eq 'class=["'"'"'][^"'"'"']*\bpage\b' "$html_path"
+}
+
+measure_page_overflow() {
+  local chrome_bin="${1:-}"
+  python3 - "$html_path" "$chrome_bin" <<'PY'
+import json, os, pathlib, re, shutil, subprocess, sys, tempfile
+
+html_path = pathlib.Path(sys.argv[1]).resolve()
+chrome_bin = sys.argv[2].strip()
+
+MEASURE_JS = r"""
+<script>
+(function () {
+  function box(el) {
+    var rect = el.getBoundingClientRect();
+    return {
+      scrollHeight: el.scrollHeight,
+      clientHeight: el.clientHeight,
+      top: rect.top,
+      bottom: rect.bottom
+    };
+  }
+  function report() {
+    var pages = Array.prototype.slice.call(document.querySelectorAll(".page"));
+    var findings = [];
+    pages.forEach(function (page, idx) {
+      var n = idx + 1;
+      var pageBox = box(page);
+      if (page.scrollHeight > page.clientHeight + 2) {
+        findings.push({
+          page: n,
+          column: ".page",
+          overflow: page.scrollHeight - page.clientHeight,
+          scrollHeight: page.scrollHeight,
+          clientHeight: page.clientHeight
+        });
+      }
+      var seen = [];
+      [".sidebar", ".main", ".column"].forEach(function (sel) {
+        var col = page.querySelector(sel);
+        if (!col || seen.indexOf(col) !== -1) return;
+        seen.push(col);
+        var colBox = box(col);
+        var innerOverflow = col.scrollHeight - col.clientHeight;
+        var spill = Math.round(colBox.bottom - pageBox.bottom);
+        if (innerOverflow > 2) {
+          findings.push({
+            page: n,
+            column: sel,
+            overflow: innerOverflow,
+            scrollHeight: col.scrollHeight,
+            clientHeight: col.clientHeight
+          });
+        } else if (spill > 2) {
+          findings.push({
+            page: n,
+            column: sel,
+            overflow: spill,
+            scrollHeight: Math.round(colBox.height),
+            clientHeight: Math.round(pageBox.height)
+          });
+        }
+      });
+    });
+    var pre = document.createElement("pre");
+    pre.id = "career-craft-overflow-report";
+    pre.textContent = JSON.stringify({ pages: pages.length, findings: findings });
+    document.body.appendChild(pre);
+  }
+  if (document.readyState === "complete") report();
+  else window.addEventListener("load", report);
+})();
+</script>
+"""
+
+def parse_report(text):
+    match = re.search(
+        r'<pre id="career-craft-overflow-report">(.*?)</pre>',
+        text,
+        flags=re.S,
+    )
+    if not match:
+        raise RuntimeError("overflow report missing from rendered DOM")
+    payload = match.group(1)
+    payload = (
+        payload.replace("&quot;", '"')
+        .replace("&#34;", '"')
+        .replace("&amp;", "&")
+        .replace("&lt;", "<")
+        .replace("&gt;", ">")
+    )
+    return json.loads(payload)
+
+def measure_with_chrome(chrome):
+    tmp = pathlib.Path(tempfile.mkdtemp(prefix="career-craft-overflow-"))
+    profile = tmp / "profile"
+    profile.mkdir()
+    injected = tmp / "resume.html"
+    source = html_path.read_text(encoding="utf-8")
+    if re.search(r"</body\s*>", source, flags=re.I):
+        source = re.sub(r"</body\s*>", MEASURE_JS + "\n</body>", source, count=1, flags=re.I)
+    else:
+        source += MEASURE_JS
+    injected.write_text(source, encoding="utf-8")
+    uri = injected.as_uri()
+    try:
+        dumped = subprocess.check_output(
+            [
+                chrome,
+                "--headless=new",
+                "--disable-gpu",
+                "--no-sandbox",
+                "--disable-dev-shm-usage",
+                "--no-first-run",
+                "--no-default-browser-check",
+                f"--user-data-dir={profile}",
+                "--disable-logging",
+                "--log-level=3",
+                "--dump-dom",
+                uri,
+            ],
+            stderr=subprocess.DEVNULL,
+            text=True,
+        )
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    return parse_report(dumped)
+
+def measure_with_playwright():
+    from playwright.sync_api import sync_playwright
+    uri = html_path.as_uri()
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(uri, wait_until="networkidle")
+        page.add_script_tag(content=MEASURE_JS.replace("<script>", "").replace("</script>", ""))
+        page.wait_for_timeout(50)
+        text = page.content()
+        browser.close()
+    return parse_report(text)
+
+def measure_with_puppeteer():
+    node = shutil.which("node")
+    if not node:
+        raise RuntimeError("node not found")
+    script = r"""
+const uri = process.argv[2];
+let puppeteer;
+try { puppeteer = require("puppeteer"); }
+catch (err) {
+  try { puppeteer = require("puppeteer-core"); }
+  catch (err2) { process.exit(2); }
+}
+(async () => {
+  const browser = await puppeteer.launch({
+    headless: "new",
+    args: ["--no-sandbox", "--disable-dev-shm-usage"],
+  });
+  const page = await browser.newPage();
+  await page.goto(uri, { waitUntil: "networkidle0" });
+  const report = await page.evaluate(() => {
+    const findings = [];
+    const pages = Array.from(document.querySelectorAll(".page"));
+    pages.forEach((pageEl, idx) => {
+      const n = idx + 1;
+      const pageRect = pageEl.getBoundingClientRect();
+      if (pageEl.scrollHeight > pageEl.clientHeight + 2) {
+        findings.push({
+          page: n,
+          column: ".page",
+          overflow: pageEl.scrollHeight - pageEl.clientHeight,
+          scrollHeight: pageEl.scrollHeight,
+          clientHeight: pageEl.clientHeight,
+        });
+      }
+      const seen = [];
+      [".sidebar", ".main", ".column"].forEach((sel) => {
+        const col = pageEl.querySelector(sel);
+        if (!col || seen.includes(col)) return;
+        seen.push(col);
+        const rect = col.getBoundingClientRect();
+        const innerOverflow = col.scrollHeight - col.clientHeight;
+        const spill = Math.round(rect.bottom - pageRect.bottom);
+        if (innerOverflow > 2) {
+          findings.push({
+            page: n,
+            column: sel,
+            overflow: innerOverflow,
+            scrollHeight: col.scrollHeight,
+            clientHeight: col.clientHeight,
+          });
+        } else if (spill > 2) {
+          findings.push({
+            page: n,
+            column: sel,
+            overflow: spill,
+            scrollHeight: Math.round(rect.height),
+            clientHeight: Math.round(pageRect.height),
+          });
+        }
+      });
+    });
+    return { pages: pages.length, findings };
+  });
+  process.stdout.write(JSON.stringify(report));
+  await browser.close();
+})().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+"""
+    out = subprocess.check_output([node, "-e", script, html_path.as_uri()], text=True)
+    return json.loads(out)
+
+report = None
+errors = []
+if chrome_bin and os.access(chrome_bin, os.X_OK):
+    try:
+        report = measure_with_chrome(chrome_bin)
+    except Exception as exc:
+        errors.append(f"Chrome: {exc}")
+if report is None:
+    try:
+        import playwright  # noqa: F401
+        report = measure_with_playwright()
+    except Exception as exc:
+        errors.append(f"Playwright: {exc}")
+if report is None:
+    try:
+        report = measure_with_puppeteer()
+    except Exception as exc:
+        errors.append(f"Puppeteer: {exc}")
+
+if report is None:
+    print("OVERFLOW_SKIP")
+    if errors:
+        print(" | ".join(errors), file=sys.stderr)
+    sys.exit(0)
+
+print(json.dumps(report))
+PY
+}
+
+check_page_overflow() {
+  if ! html_has_page_boxes; then
+    return 0
+  fi
+  if ! have python3; then
+    echo "QA WARN: .page overflow check skipped (python3 not found)" >&2
+    return 0
+  fi
+
+  local chrome_for_measure=""
+  chrome_for_measure="$(find_chrome || true)"
+  local report
+  if ! report="$(measure_page_overflow "$chrome_for_measure")"; then
+    echo "QA FAIL: could not measure .page overflow" >&2
+    return 1
+  fi
+
+  if [ "$report" = "OVERFLOW_SKIP" ]; then
+    echo "QA WARN: .page overflow check skipped (needs Chrome, Playwright, or Puppeteer)" >&2
+    return 0
+  fi
+
+  local parsed
+  parsed="$(python3 - "$report" <<'PY'
+import json, sys
+report = json.loads(sys.argv[1])
+findings = report.get("findings") or []
+if not findings:
+    print("OK")
+    raise SystemExit(0)
+print("FAIL")
+for item in findings:
+    print(
+        f"OVERFLOW: page {item['page']} {item['column']} overflows by {item['overflow']}px "
+        f"(scrollHeight {item['scrollHeight']} > clientHeight {item['clientHeight']})."
+    )
+print(
+    "Move content to the next .page, shorten the overflowing column, or rebalance "
+    "sidebar sections, then re-render. Pass --allow-overflow only to inspect a clipped draft."
+)
+PY
+)"
+
+  if printf '%s\n' "$parsed" | grep -qx 'OK'; then
+    echo "QA: .page boxes fit without overflow"
+    return 0
+  fi
+
+  printf '%s\n' "$parsed" | grep -v '^FAIL$' >&2
+  if [ "$allow_overflow" = "1" ]; then
+    echo "QA WARN: continuing because --allow-overflow was set" >&2
+    return 0
+  fi
+  echo "QA FAIL: fixed-height .page overflow detected" >&2
+  return 1
+}
+
 html_uri="$(file_url "$html_path")"
 renderer=""
+
+if ! check_page_overflow; then
+  exit 1
+fi
 
 if chrome_bin="$(find_chrome)"; then
   echo "Renderer: Chrome/Chromium ($chrome_bin)"

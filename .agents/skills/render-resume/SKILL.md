@@ -49,11 +49,27 @@ passes:
    `bash scripts/render-pdf.sh <html> <pdf>`.
 3. **Automated checks** from that script: `pdfinfo` for A4 and page count,
    `pdftotext` for selectable text and reading order, and `pdftoppm -png -r 150`
-   for every page.
+   for every page. For Fixed Sidebar and Modern Two Column, the script also
+   measures every `.page`, `.sidebar`, and `.main`/`.column` box and exits
+   non-zero if any overflow. Read the named page and column, move content to the
+   next `.page` or rebalance that sidebar, and re-render. Use `--allow-overflow`
+   only to inspect a clipped draft.
 4. **Visual inspection of every page PNG.** Check overlap, clipping, overflow,
-   sidebar balance and page-2 continuation, heading spacing, alignment, hanging
-   indents, and page balance. Revise the HTML and re-render until no visual defects
-   remain.
+   sidebar balance and continuation on every later page, heading spacing,
+   alignment, hanging indents, and page balance. Revise the HTML and re-render
+   until no visual defects remain.
+
+## Long CVs (3+ pages)
+
+- Keep the Modern Two Column and Fixed Sidebar split on every `.page`.
+- Distribute secondary sidebar sections (certifications, languages,
+  community/awards) onto page 2 and page 3 sidebars so page 1 is not cramped.
+- Rebalance a sparse trailing page. Avoid `break-inside: avoid` on tall
+  role or project cards.
+- Keep compact credential groups together so a Certifications heading cannot sit
+  alone at the foot of a page.
+- If `scripts/render-pdf.sh` reports `.page` overflow, split or rebalance the
+  named page before treating the PDF as finished.
 
 If no renderer is installed, give the script's install instructions and still
 deliver the HTML. Do not invent a PDF.

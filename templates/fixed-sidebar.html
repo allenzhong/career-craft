@@ -201,12 +201,17 @@
     .dates, .location { color: var(--muted); font-size: 8.6pt; white-space: nowrap; }
     .role-title { font-size: 9.4pt; font-weight: 700; }
     .team-card {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 3mm;
       margin: 0 0 1.8mm;
       padding: 1.6mm 2.4mm;
       background: var(--card-tint);
       break-inside: avoid;
     }
-    .team-name { font-weight: 700; }
+    .team-name { font-weight: 700; min-width: 0; }
+    .team-card .dates { flex: 0 0 auto; }
     .team-desc { margin: 1.4mm 0 1.8mm; color: var(--muted); }
 
     /* Hanging indent: wrapped lines align with the bullet text, not the marker. */
@@ -254,7 +259,7 @@
             <div class="role-row"><span class="company">Employer</span><span class="dates">Month YYYY – Present</span></div>
             <div class="role-row"><span class="role-title">Job Title</span><span class="location">Auckland</span></div>
           </div>
-          <div class="team-card"><span class="team-name">Team name</span> · optional warm-beige card</div>
+          <div class="team-card"><span class="team-name">Team name</span><span class="dates">2022 – Present</span></div>
           <p class="team-desc">Short team or product context, only when it exists in the source.</p>
           <ul class="bullets">
             <li>Action, scope, and verified outcome, with a selective <span class="metric">metric</span> only when supplied.</li>

@@ -52,6 +52,9 @@ HTML is not the finished CV. Export with `scripts/render-pdf.sh`, then check:
 
 - zero content loss against the source Markdown
 - A4 size, selectable text, and clickable links
-- every page PNG for overlap, clipping, overflow, and sidebar continuation
+- no `.page` overflow on Fixed Sidebar or Modern Two Column (`scripts/render-pdf.sh`
+  fails by default; `--allow-overflow` is only for a clipped draft)
+- every page PNG for overlap, clipping, overflow, and sidebar continuation on
+  every later page
 
 Revise and re-render until those checks pass.

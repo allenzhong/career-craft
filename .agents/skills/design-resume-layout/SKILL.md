@@ -35,9 +35,29 @@ continue from the CV and the user's prompt.
 7. Map each resume section to its page region.
 8. Flag content that must be shortened before design can work cleanly.
 9. Do not use icons, photos, charts, or skill bars for essential information.
+10. For a long CV (3+ pages), plan page-by-page sidebar fill and trailing-page
+    balance before rendering. See **Long CVs** below.
 
 Stay coaching-first: diagnose the fit, teach the trade-off, then let the user
 choose. Do not jump straight to a rendered file unless asked.
+
+## Long CVs (3+ pages)
+
+- Modern Two Column and Fixed Sidebar keep the sidebar on every `.page`. Do not
+  collapse later pages to a single column.
+- Put contact, skills, and education on the page 1 sidebar. Move secondary
+  sidebar sections — certifications, languages, community, awards, speaking —
+  onto page 2 and page 3 sidebars so page 1 does not get cramped.
+- Rebalance a sparse trailing page by moving a whole role, project, or compact
+  section rather than leaving a heading or two leftover lines.
+- Use `break-inside: avoid` on short credential rows and compact section groups.
+  Do not put `break-inside: avoid` on tall multi-bullet role or project cards;
+  that leaves large blank gaps at the foot of a page.
+- Keep a section heading with the first item that follows it.
+- `scripts/render-pdf.sh` fails by default when a fixed-height `.page`,
+  `.sidebar`, or `.main`/`.column` overflows. If it names a page and column,
+  move content to the next `.page` or shorten that column, then re-render.
+  `--allow-overflow` is only for inspecting a clipped draft.
 
 ## Output
 

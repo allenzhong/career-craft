@@ -65,9 +65,16 @@
       text-transform: uppercase;
       letter-spacing: 1.1pt;
       break-after: avoid;          /* heading never ends a page */
+      page-break-after: avoid;
     }
 
-    h3 { margin: 3.2mm 0 .6mm; font-size: 10.7pt; letter-spacing: 0; break-after: avoid; }
+    h3 {
+      margin: 3.2mm 0 .6mm;
+      font-size: 10.7pt;
+      letter-spacing: 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
 
     p { margin: 0 0 1.8mm; }
 
@@ -95,8 +102,19 @@
     .cap-label { font-weight: 700; flex: 0 0 auto; }
     .cap-list { flex: 1 1 60%; min-width: 60%; }
 
-    .credential { margin-bottom: 1.4mm; }
+    .credential {
+      margin-bottom: 1.4mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .credential .issuer { color: var(--muted); }
+
+    /* Compact trailing sections stay together so a heading cannot sit alone
+       at the foot of a page while its first item drops to the next page. */
+    .section-compact {
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
 
     a { color: inherit; text-decoration: underline; text-underline-offset: 1.2pt; }
     @media print {
@@ -163,14 +181,14 @@
       </article>
     </section>
 
-    <section>
+    <section class="section-compact">
       <h2>Education</h2>
       <div class="credential">
         <strong>Qualification</strong> — Institution <span class="issuer">· Year</span>
       </div>
     </section>
 
-    <section>
+    <section class="section-compact">
       <h2>Certifications</h2>
       <div class="credential">
         Certification — Issuer <span class="issuer">· Year</span>

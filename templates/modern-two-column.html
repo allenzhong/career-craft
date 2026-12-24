@@ -14,22 +14,21 @@
     the page box in print, so a percentage layout renders differently in the
     browser than in the PDF. Fixed millimetres make the two identical.
 
-    HEIGHT: each page is an explicit 297mm box. The two-column split lives inside
-    page one only, so it never crosses a page break — which is what breaks grid and
-    float layouts. Page one is a flex column (header, then the split filling the
-    remaining height), so the sidebar stretches to the foot of the page on its own.
-    There is no magic min-height to tune. Overflow content goes in the next
-    .page element, single column at the full 182mm.
+    HEIGHT: each page is an explicit 297mm box. Every .page keeps the same
+    sidebar + main split so the sidebar continues on page 2 and page 3. Page one
+    is a flex column (header, then the split filling the remaining height). Later
+    pages are the split alone. There is no magic min-height to tune.
 
-    COST: pages do not flow automatically. When content changes you must move
-    material between .page elements yourself, and render to check. A .page whose
-    content exceeds 297mm will spill over the following page rather than being
-    clipped, so always look at the PDF before sending.
+    COST: pages do not flow automatically. Move overflow content between .page
+    elements by hand, then re-render. scripts/render-pdf.sh fails if any .page,
+    .sidebar, or .main/.column overflows its box, so clipped text cannot pass
+    silently. Use --allow-overflow only to inspect a draft.
 
     Markup contract shared by all three templates:
       header > h1 + .target + .contact
       .entry > h3 + .meta(span, span) + ul
       .cap   > .cap-label + .cap-list
+      every .page > .split > aside.sidebar + main.column.main
   -->
   <style>
     :root {
@@ -78,6 +77,7 @@
       height: var(--page-h);
       padding: var(--page-pad);
       background: #fff;
+      overflow: hidden;
       break-after: page;
     }
     .page:last-of-type { break-after: auto; }
@@ -115,11 +115,12 @@
     .sidebar {
       flex: 0 0 var(--side-w);
       width: var(--side-w);
+      min-height: 0;
       padding: 4mm;
       background: var(--sidebar-tint);
       border-top: 1.2pt solid var(--accent);
     }
-    .column { flex: 1 1 auto; min-width: 0; }
+    .column { flex: 1 1 auto; min-width: 0; min-height: 0; }
 
     .sidebar section { margin-top: 4.5mm; }
     .sidebar section:first-child { margin-top: 0; }
@@ -138,9 +139,16 @@
       line-height: 1.2;
       letter-spacing: .2pt;
       break-after: avoid;
+      page-break-after: avoid;
     }
 
-    h3 { margin: 3.4mm 0 .6mm; font-size: 10.3pt; letter-spacing: 0; break-after: avoid; }
+    h3 {
+      margin: 3.4mm 0 .6mm;
+      font-size: 10.3pt;
+      letter-spacing: 0;
+      break-after: avoid;
+      page-break-after: avoid;
+    }
 
     p { margin: 0 0 1.7mm; }
 
@@ -168,7 +176,11 @@
     .cap-label { display: block; font-weight: 700; }
     .cap-list { display: block; }
 
-    .credential { margin-bottom: 1.6mm; }
+    .credential {
+      margin-bottom: 1.6mm;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
     .credential .issuer { color: var(--muted); }
 
     a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 1.2pt; }
@@ -213,7 +225,7 @@
         </section>
       </aside>
 
-      <main class="column">
+      <main class="column main">
 
         <section>
           <h2>Professional Summary</h2>
@@ -241,33 +253,57 @@
     </div>
   </div>
 
-  <!-- PAGE 2: single column at the full 182mm. Delete this page if unused. -->
+  <!-- PAGE 2: same sidebar + main split. Delete this page if unused. -->
   <div class="page">
+    <div class="split">
 
-    <section>
-      <h2>Professional Experience (continued)</h2>
+      <aside class="sidebar">
+        <section>
+          <h2>Career Timeline</h2>
+          <ul class="stack">
+            <li><strong>Employer</strong><br>Month YYYY – Present</li>
+            <li><strong>Earlier Employer</strong><br>Month YYYY – Month YYYY</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Languages</h2>
+          <p>Language — fluent</p>
+        </section>
+        <section>
+          <h2>Contact</h2>
+          <ul class="stack">
+            <li><a href="mailto:email@example.com">email@example.com</a></li>
+            <li><a href="https://linkedin.com/in/example">linkedin.com/in/example</a></li>
+          </ul>
+        </section>
+      </aside>
 
-      <article class="entry">
-        <h3>Earlier Job Title — Employer</h3>
-        <div class="meta"><span>Location</span><span>Month YYYY – Month YYYY</span></div>
-        <ul>
-          <li>Relevant contribution.</li>
-          <li>Relevant contribution.</li>
-        </ul>
-      </article>
+      <main class="column main">
+        <section>
+          <h2>Professional Experience (continued)</h2>
 
-    </section>
+          <article class="entry">
+            <h3>Earlier Job Title — Employer</h3>
+            <div class="meta"><span>Location</span><span>Month YYYY – Month YYYY</span></div>
+            <ul>
+              <li>Relevant contribution.</li>
+              <li>Relevant contribution.</li>
+            </ul>
+          </article>
+        </section>
 
-    <section>
-      <h2>Selected Projects</h2>
-      <article class="entry entry-compact">
-        <h3>Project Name</h3>
-        <ul>
-          <li>Problem, contribution, technology where supported, and outcome.</li>
-        </ul>
-      </article>
-    </section>
+        <section>
+          <h2>Selected Projects</h2>
+          <article class="entry entry-compact">
+            <h3>Project Name</h3>
+            <ul>
+              <li>Problem, contribution, technology where supported, and outcome.</li>
+            </ul>
+          </article>
+        </section>
+      </main>
 
+    </div>
   </div>
 
 </body>

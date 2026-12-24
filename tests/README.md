@@ -37,7 +37,9 @@ It wraps `scripts/validate.sh` and adds the checks that catch real drift:
   generated PDFs, HTML, PNG page previews, and text dumps. Verified with
   `git check-ignore`, not by reading `.gitignore`.
 - **PDF export** — `scripts/render-pdf.sh` exists and is executable, the four HTML
-  templates are present, and `/render-resume` names the visual QA loop.
+  templates are present, `/render-resume` names the visual QA loop, and the
+  overflow fixtures prove a balanced `.page` passes while an overfull `.page`
+  fails unless `--allow-overflow` is set.
 - **Shared foundation** — `AGENTS.md` keeps the coaching loop and truthfulness
   rules, CV architecture lives in `rules/cv.md` and
   `references/section-architecture.md`, every CV skill names `rules/cv.md`, and
@@ -100,6 +102,7 @@ inspect, not a response to grade.
   that other skills still run when no profile exists.
 - **`/render-resume`** — produces HTML and, when a renderer is available, a PDF.
   The real test is `bash scripts/render-pdf.sh` plus inspecting every page PNG.
-  `rules/ats-and-layout.md` is the checklist.
+  `rules/ats-and-layout.md` is the checklist. The overflow fixtures cover the
+  automated `.page` guard; they do not replace visual inspection of a real CV.
 - **Whether the coaching actually teaches anyone anything.** No harness measures
   that. It needs a person working through a real CV.

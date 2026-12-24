@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.5 — Long-CV pagination and overflow guard
+
+- Made `scripts/render-pdf.sh` measure fixed-height `.page` boxes and fail when a
+  page, sidebar, or main column overflows. `--allow-overflow` remains available
+  for clipped-draft inspection.
+- Kept the Modern Two Column sidebar on every page instead of collapsing later
+  pages to a single column.
+- Separated Fixed Sidebar team-card titles from their date ranges.
+- Kept ATS Clean and Professional Accent certification groups with their headings
+  so a lone credential cannot drop onto the next page.
+- Documented long-CV (3+ pages) sidebar distribution, trailing-page rebalancing,
+  and overflow recovery in the layout and render skills.
+
 ## 1.4 — Verified PDF export and fixed-sidebar layout
 
 - Added `scripts/render-pdf.sh` for deterministic A4 PDF export across Chrome,

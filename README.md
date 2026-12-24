@@ -146,8 +146,10 @@ bash scripts/render-pdf.sh workspace/output/jane-refined.html workspace/output/j
 ```
 
 The script writes the PDF, checks A4 size and selectable text when Poppler is
-installed, and exports one PNG per page for visual inspection. Generated PDFs,
-PNGs, and preview folders stay git-ignored.
+installed, and exports one PNG per page for visual inspection. Fixed-height
+`.page` layouts also fail if a page or column overflows, unless you pass
+`--allow-overflow` to inspect a clipped draft. Generated PDFs, PNGs, and preview
+folders stay git-ignored.
 
 Arguments may also be pasted directly after the command. When no file or text is
 provided, the command asks for the minimum information required.
@@ -174,10 +176,12 @@ For an urgent application, the user can explicitly request `direct rewrite` or
 - **ATS Clean** — single column, minimal styling, safest for automated parsing.
 - **Professional Accent** — single column with restrained colour and stronger
   hierarchy; suitable for most technology, finance, product, and corporate roles.
-- **Modern Two Column** — compact sidebar plus main experience column; best when a
-  human-readable version is appropriate. Create a separate ATS version when unsure.
-- **Fixed Sidebar** — 26% sage sidebar that continues on page 2; best for NZ/AU/UK
-  technology CVs reviewed by a person. Keep an ATS Clean companion when unsure.
+- **Modern Two Column** — compact sidebar plus main experience column on every
+  page; best when a human-readable version is appropriate. Create a separate ATS
+  version when unsure.
+- **Fixed Sidebar** — 26% sage sidebar that continues on every later page; best
+  for NZ/AU/UK technology CVs reviewed by a person. Keep an ATS Clean companion
+  when unsure.
 
 `/design-resume-layout` recommends one or two of these from the CV shape and target
 market, plus two or three print-safe palettes from the library in

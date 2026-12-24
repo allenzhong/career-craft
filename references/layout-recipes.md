@@ -229,16 +229,21 @@ Wrap each page in a `.page` element with `width: 210mm; height: 297mm; padding:
 14mm`, set `@page { size: A4; margin: 0 }`, and put the break on the element
 (`break-after: page`).
 
-Confine this older two-column split to page one. Grid and float layouts both fail
-at the page boundary — a grid row spans both tracks, so a flowing sidebar follows
-the main column onto page two and paints an empty tinted block down the whole
-page. Inside a fixed page box the split never crosses a break. Later pages in this
-recipe are single column at the full 182 mm.
+Keep the two-column split inside every `.page` box so the sidebar continues on
+page 2 and page 3. Grid and float layouts both fail at a flowing page boundary —
+a grid row spans both tracks, so a flowing sidebar follows the main column onto
+page two and paints an empty tinted block down the whole page. Inside a fixed
+page box the split never crosses a break.
 
-Make page one a flex column: header at natural height, then the split with
-`flex: 1 1 auto`. The sidebar then stretches to the foot of the page by itself.
-Never hand-tune a `min-height` for this — it is a magic number that silently breaks
-when the header grows by a line.
+Make each page a flex column. Page one keeps the header at natural height, then
+the split with `flex: 1 1 auto`. Later pages are the split alone. The sidebar
+then stretches to the foot of the page by itself. Never hand-tune a `min-height`
+for this — it is a magic number that silently breaks when the header grows by a
+line.
+
+Page 1 sidebar: skills, education, and the densest contact details. Move
+certifications, languages, community, or awards onto later-page sidebars when
+page 1 would otherwise be cramped.
 
 ## 4. Fixed Sidebar
 
@@ -271,10 +276,12 @@ Fixed page boxes do not reflow. Content exceeding 297 mm spills into the bottom
 margin and then past the page edge, and it does so **silently**: the page count does
 not change and a thumbnail looks fine.
 
-After any content edit, render with `scripts/render-pdf.sh` and confirm the ink in
-each column stops before the bottom margin. Move material between `.page` elements
-by hand until it does. Real candidate content will not fall where the template's
-placeholder content did.
+After any content edit, render with `scripts/render-pdf.sh`. The script measures
+every `.page`, `.sidebar`, and `.main`/`.column` box and fails if any overflows.
+Move material between `.page` elements by hand until the check passes, then
+confirm the ink in each column stops before the bottom margin. Real candidate
+content will not fall where the template's placeholder content did.
+`--allow-overflow` is only for inspecting a clipped draft.
 
 ## Region and content fit
 
@@ -297,10 +304,13 @@ Adjustable knobs to offer, without overwhelming the user:
 
 ## Page-break rules
 
-- `break-inside: avoid` for role headings and short entries.
-- Do not force a long role to remain unbroken if it creates excessive blank space.
-- `break-after: avoid` for section headings, and on the date/location line so a
-  heading is never separated from the entry it introduces.
+- `break-inside: avoid` for role headings, credential rows, and compact section
+  groups such as Education or Certifications.
+- Do not force a long role or tall project card to remain unbroken if it creates
+  excessive blank space.
+- `break-after: avoid` and `page-break-after: avoid` for section headings, and on
+  the date/location line so a heading is never separated from the entry it
+  introduces.
 - `break-before: avoid` on the bullet list for the same reason.
 - Keep at least two bullets together where practical: `orphans: 2; widows: 2` on
   paragraphs and list items. Nothing else implements this rule.

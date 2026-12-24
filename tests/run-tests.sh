@@ -402,6 +402,12 @@ else
   fail "render-pdf.sh is missing print-to-pdf or pdftoppm QA"
 fi
 
+if grep -q -- '--allow-overflow' scripts/render-pdf.sh && grep -q 'scrollHeight' scripts/render-pdf.sh; then
+  pass "render-pdf.sh measures .page overflow and documents --allow-overflow"
+else
+  fail "render-pdf.sh is missing the .page overflow guard or --allow-overflow"
+fi
+
 for template in templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html; do
   if [ -s "$template" ]; then
     pass "$template exists and is not empty"
@@ -421,10 +427,52 @@ else
   fail "fixed-sidebar template is missing sidebar geometry or page-2 continuation"
 fi
 
+if grep -A8 '\.team-card {' templates/fixed-sidebar.html | grep -q 'display: flex' \
+  && grep -A8 '\.team-card {' templates/fixed-sidebar.html | grep -q 'justify-content: space-between' \
+  && grep -A8 '\.team-card {' templates/fixed-sidebar.html | grep -q 'align-items: baseline'; then
+  pass "fixed-sidebar team cards separate titles from dates"
+else
+  fail "fixed-sidebar .team-card is missing flex title/date alignment"
+fi
+
+if grep -q 'PAGE 2: same sidebar + main split' templates/modern-two-column.html \
+  && grep -q 'class="column main"' templates/modern-two-column.html \
+  && ! grep -q 'single column at the full 182mm' templates/modern-two-column.html; then
+  pass "modern-two-column keeps the sidebar split on later pages"
+else
+  fail "modern-two-column still collapses later pages to a single column"
+fi
+
+for template in templates/ats-clean.html templates/professional-accent.html; do
+  if grep -q 'page-break-after: avoid' "$template" \
+    && grep -q 'break-inside: avoid' "$template" \
+    && grep -q 'section-compact' "$template"; then
+    pass "$template keeps compact credential groups with their headings"
+  else
+    fail "$template is missing credential or heading page-break guards"
+  fi
+done
+
 if grep -q 'scripts/render-pdf.sh' "$canonical_skills/render-resume/SKILL.md" && grep -q 'pdftoppm' "$canonical_skills/render-resume/SKILL.md"; then
   pass "/render-resume requires the PDF render and visual QA loop"
 else
   fail "/render-resume does not require scripts/render-pdf.sh and PNG inspection"
+fi
+
+if grep -q 'Long CVs' "$canonical_skills/render-resume/SKILL.md" \
+  && grep -q -- '--allow-overflow' "$canonical_skills/render-resume/SKILL.md" \
+  && grep -q 'page 2 and page 3 sidebars' "$canonical_skills/render-resume/SKILL.md"; then
+  pass "/render-resume documents long-CV overflow recovery and sidebar distribution"
+else
+  fail "/render-resume is missing long-CV overflow or sidebar guidance"
+fi
+
+if grep -q 'Long CVs' "$canonical_skills/design-resume-layout/SKILL.md" \
+  && grep -q 'break-inside: avoid' "$canonical_skills/design-resume-layout/SKILL.md" \
+  && grep -q 'scripts/render-pdf.sh' "$canonical_skills/design-resume-layout/SKILL.md"; then
+  pass "/design-resume-layout documents long-CV pagination and overflow recovery"
+else
+  fail "/design-resume-layout is missing long-CV pagination guidance"
 fi
 
 if grep -q 'palette' "$canonical_skills/design-resume-layout/SKILL.md" && grep -q 'workspace/profile/' "$canonical_skills/design-resume-layout/SKILL.md"; then
@@ -479,6 +527,64 @@ for token in '--ink:' '--muted:' '--heading:' '--accent:' '--accent-deep:' '--ca
     fail "palette token $token is incomplete" "found $token_count definitions"
   fi
 done
+
+# ---------------------------------------------------------------------------
+group "Page overflow guard"
+# ---------------------------------------------------------------------------
+
+for fixture in tests/fixtures/overflow-balanced.html tests/fixtures/overflow-overfull.html; do
+  if [ -s "$fixture" ]; then
+    pass "$(basename "$fixture") exists and is not empty"
+  else
+    fail "$fixture is missing or empty"
+  fi
+done
+
+chrome_available=0
+if [ -x /usr/bin/google-chrome-stable ] || [ -x /usr/bin/google-chrome ] \
+  || [ -x /usr/bin/chromium ] || [ -x /usr/bin/chromium-browser ] \
+  || command -v google-chrome-stable >/dev/null 2>&1 \
+  || command -v chromium >/dev/null 2>&1; then
+  chrome_available=1
+fi
+
+if [ "$chrome_available" -eq 1 ]; then
+  overflow_tmp="$(mktemp -d "${TMPDIR:-/tmp}/career-craft-overflow-test-XXXXXX")"
+  if RENDER_PDF_QA=0 bash scripts/render-pdf.sh \
+    tests/fixtures/overflow-balanced.html "$overflow_tmp/balanced.pdf" >/dev/null; then
+    pass "balanced .page fixture passes the overflow guard"
+  else
+    fail "balanced .page fixture failed the overflow guard"
+  fi
+
+  if RENDER_PDF_QA=0 bash scripts/render-pdf.sh \
+    tests/fixtures/overflow-overfull.html "$overflow_tmp/overfull.pdf" \
+    >"$overflow_tmp/overfull.out" 2>"$overflow_tmp/overfull.err"; then
+    fail "overfull .page fixture did not fail the overflow guard"
+  else
+    if grep -q 'OVERFLOW: page 1' "$overflow_tmp/overfull.err" \
+      && grep -q 'overflows by' "$overflow_tmp/overfull.err"; then
+      pass "overfull .page fixture fails loudly with page and pixel overflow"
+    else
+      fail "overfull .page fixture failed without a named overflow message" "$(cat "$overflow_tmp/overfull.err")"
+    fi
+  fi
+
+  if RENDER_PDF_QA=0 bash scripts/render-pdf.sh --allow-overflow \
+    tests/fixtures/overflow-overfull.html "$overflow_tmp/overfull-allow.pdf" \
+    >"$overflow_tmp/allow.out" 2>"$overflow_tmp/allow.err"; then
+    if grep -q -- '--allow-overflow' "$overflow_tmp/allow.err"; then
+      pass "--allow-overflow renders an overfull draft after warning"
+    else
+      fail "--allow-overflow rendered without reporting the overflow"
+    fi
+  else
+    fail "--allow-overflow did not render the overfull fixture" "$(cat "$overflow_tmp/allow.err")"
+  fi
+  rm -rf "$overflow_tmp"
+else
+  pass "overflow runtime checks skipped (no Chrome/Chromium on PATH)"
+fi
 
 # ---------------------------------------------------------------------------
 group "Test fixtures"
