@@ -8,9 +8,10 @@ argument-hint: "[one or more experience bullets] [target role optional]"
 
 Coach the user on: $ARGUMENTS
 
-Read `references/coaching-method.md`,
+Read `rules/cv.md`, `references/coaching-method.md`,
 `references/experience-writing-framework.md`, `rules/editorial-style.md`, and
-`rules/truthfulness.md`.
+`rules/truthfulness.md`. If a file exists under `workspace/profile/`, read it for
+reusable context; if none exists, continue.
 
 ## First turn
 

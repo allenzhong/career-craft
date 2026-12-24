@@ -32,7 +32,8 @@
 - Is tense consistent: present for current work, past for completed work?
 - Are filler phrases and repeated claims removed?
 - Is terminology and capitalisation consistent?
-- Is New Zealand/British English used by default?
+- Is New Zealand/British English used by default, unless the candidate profile or
+  user requests another variant?
 
 ## Skills
 

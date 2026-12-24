@@ -1,5 +1,8 @@
 # Truthfulness and evidence policy
 
+These rules apply to every Career Craft task, including CV writing and later
+interview or workplace-English practice.
+
 ## Never invent
 
 - Metrics, percentages, revenue, user counts, time savings, or performance gains

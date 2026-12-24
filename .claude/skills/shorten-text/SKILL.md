@@ -8,6 +8,10 @@ argument-hint: "[text/file] [target length, e.g. minus 10 words or 80 words]"
 
 Shorten: $ARGUMENTS
 
+Read `rules/cv.md`, `rules/editorial-style.md`, `rules/truthfulness.md`, and
+`rules/ats-and-layout.md`. If a file exists under `workspace/profile/`, read it for
+reusable context; if none exists, continue.
+
 ## Priority order
 
 Remove or compress:

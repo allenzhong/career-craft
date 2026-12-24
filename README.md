@@ -4,6 +4,10 @@ A coaching-first Claude Code project for helping job seekers understand, practis
 and improve CV/resume writing, as well as tailoring applications, auditing content,
 redesigning sections, and producing print-ready A4 layouts.
 
+The same coaching foundation is intended to support later interview-prep and
+workplace-English practice. Those pillars are not in this release; the shared
+rules, optional candidate profile, and privacy defaults are.
+
 The project does not normally jump straight to a finished rewrite. It diagnoses the
 writing, explains the principle, asks focused evidence questions, gives the user a
 structure to try, and then reviews and refines the user's draft.
@@ -25,6 +29,7 @@ skills can bundle supporting instructions and references.
 | Command | Purpose |
 | --- | --- |
 | `/import-resume` | Convert a resume PDF into an editable Markdown source file |
+| `/build-profile` | Create or update an optional shared candidate profile |
 | `/refine-personal-statement` | Teach the building blocks, gather evidence, then collaboratively refine the summary |
 | `/coach-experience-writing` | Practise one or two Experience bullets interactively |
 | `/refine-experience` | Diagnose Experience bullets, elicit evidence, and refine after user input |
@@ -36,6 +41,24 @@ skills can bundle supporting instructions and references.
 | `/render-resume` | Produce print-ready HTML/CSS using a selected layout system |
 | `/write-cover-letter` | Draft a targeted cover letter grounded in resume evidence |
 | `/shorten-text` | Reduce content to a requested length while preserving meaning |
+
+## Optional candidate profile
+
+`/build-profile` can store reusable context in `workspace/profile/<name>.md`, using
+`templates/candidate-profile.md` as the format. The profile may hold the resume
+path, target role and level, target market or English variant, job-description
+paths, confirmed evidence, unresolved `[VERIFY]` items, and brief communication
+goals.
+
+The profile is strictly optional. Every other skill reads it if present and works
+normally if it is absent. Do not store street address, phone number, identity
+numbers, or other sensitive PII in the profile.
+
+```text
+/build-profile @workspace/resumes/jane-cv.md
+Target role: Senior Frontend Developer
+Target market: New Zealand
+```
 
 ## Starting from a PDF
 
@@ -109,15 +132,16 @@ provided, the command asks for the minimum information required.
 ## Recommended learning workflow
 
 1. `/import-resume` if the starting point is a PDF
-2. `/audit-resume`
-3. `/coach-experience-writing` on one or two representative bullets
-4. `/refine-personal-statement`
-5. `/tailor-to-jd`
-6. `/refine-full-resume`
-7. `/restructure-resume`
-8. `/design-resume-layout`
-9. `/render-resume`
-10. Proofread the exported PDF before submission
+2. `/build-profile` if you want reusable context for later sessions
+3. `/audit-resume`
+4. `/coach-experience-writing` on one or two representative bullets
+5. `/refine-personal-statement`
+6. `/tailor-to-jd`
+7. `/refine-full-resume`
+8. `/restructure-resume`
+9. `/design-resume-layout`
+10. `/render-resume`
+11. Proofread the exported PDF before submission
 
 For an urgent application, the user can explicitly request `direct rewrite` or
 `text only`. The no-fabrication rules still apply.
@@ -145,14 +169,18 @@ For an urgent application, the user can explicitly request `direct rewrite` or
 ## Project map
 
 ```text
-.claude/skills/       Slash-command workflows
-rules/                Shared editorial and design rules
-references/           Detailed checklists and layout recipes
-templates/            Starter resume and HTML/CSS templates
-examples/             Before-and-after examples
-scripts/              Project validation
-tests/                Structural and behavioural tests
-workspace/resumes/    Imported Markdown resumes (git-ignored)
+.claude/skills/            Slash-command workflows
+rules/                     Shared coaching rules and CV-specific editorial rules
+references/                Detailed checklists and layout recipes
+templates/                 Starter resume, candidate profile, and HTML/CSS templates
+examples/                  Before-and-after examples
+scripts/                   Project validation
+tests/                     Structural and behavioural tests
+workspace/input/           Source resumes and notes (git-ignored)
+workspace/job-descriptions/ Target job descriptions (git-ignored)
+workspace/resumes/         Imported Markdown resumes (git-ignored)
+workspace/profile/         Optional candidate profiles (git-ignored)
+workspace/output/          Generated drafts, HTML, and PDFs (git-ignored)
 ```
 
 ## Testing
@@ -166,9 +194,10 @@ bash tests/run-behaviour.sh --judge  # behavioural: runs the commands, grades th
 ```
 
 `tests/run-tests.sh` checks skill frontmatter, that every referenced file exists,
-that the README commands table matches the skills on disk, and that candidate
-material stays git-ignored. Run it after editing the project; it wraps
-`scripts/validate.sh`, so there is no need to run that separately.
+that the README commands table matches the skills on disk, that `CLAUDE.md` stays
+the shared coaching foundation, and that candidate material stays git-ignored. Run
+it after editing the project; it wraps `scripts/validate.sh`, so there is no need
+to run that separately.
 
 `tests/run-behaviour.sh` runs the coaching commands headlessly against
 `tests/fixtures/poor-resume.md` and grades the responses against the pass criteria

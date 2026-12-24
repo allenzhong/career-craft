@@ -6,6 +6,16 @@ Write with calm confidence. The reader should quickly understand who the candida
 is, what they can handle, and why their experience matters. Prefer precise language
 over inflated language.
 
+- Strong, natural professional English; no thesaurus-heavy phrasing.
+- Short paragraphs and bullets; remove repetition and filler.
+- Lead bullets with varied action verbs, not `Responsible for`.
+- Prefer `built`, `improved`, `led`, `delivered`, `resolved`, `coordinated`, and
+  precise domain verbs over `worked on`, `helped with`, and `involved in`.
+- Avoid unsupported superlatives such as `world-class`, `exceptional`, `expert`,
+  `visionary`, and `best-in-class`.
+- Do not overuse `proven`, `passionate`, `dynamic`, `results-driven`, or
+  `hard-working`.
+
 ## Professional summary
 
 - Default to 70–110 words or 3–5 compact sentences.

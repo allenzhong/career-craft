@@ -9,8 +9,9 @@ argument-hint: "[resume.pdf] [output path optional]"
 Import: $ARGUMENTS
 
 Convert a PDF resume into the project's editable Markdown source format. This is a
-conversion task, not a refinement task. Read `rules/truthfulness.md` before writing
-the file.
+conversion task, not a refinement task. Read `rules/cv.md`, `rules/truthfulness.md`,
+and `rules/ats-and-layout.md` before writing the file. If a file exists under
+`workspace/profile/`, read it for reusable context; if none exists, continue.
 
 If no file was supplied, ask for the PDF path and stop.
 
@@ -87,6 +88,10 @@ Then report:
 4. Anything structural that looked lossy — merged columns, a table that flattened
    badly, a page break mid-bullet.
 5. One suggested next step, normally `/audit-resume` on the imported file.
+6. An optional offer to create or update `workspace/profile/<name>.md` with the
+   resume path and any `[VERIFY: ...]` items, using `templates/candidate-profile.md`.
+   Do not write the profile unless the user agrees. Never store street address,
+   phone number, or other sensitive PII in the profile.
 
 Do not audit, rewrite, reword, or score the resume in this response. Offer that as
 the next step and wait.

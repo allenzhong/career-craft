@@ -8,10 +8,12 @@ argument-hint: "[resume file/text] [job description optional]"
 
 Audit: $ARGUMENTS
 
-Read `references/resume-quality-checklist.md`, `references/coaching-method.md`,
-`references/experience-writing-framework.md`,
-`references/personal-statement-framework.md`, and all files in `rules/`. Do not
-rewrite the full resume unless the user asks.
+Read `rules/cv.md`, `references/resume-quality-checklist.md`,
+`references/coaching-method.md`, `references/experience-writing-framework.md`,
+`references/personal-statement-framework.md`, `references/section-architecture.md`,
+and all files in `rules/`. If a file exists under `workspace/profile/`, read it for
+reusable context; if none exists, continue. Do not rewrite the full resume unless
+the user asks.
 
 ## Scorecard
 
@@ -47,3 +49,7 @@ merely for not being one page.
 Do not attach a fully rewritten CV to the first audit response. The audit should
 help the user understand and prioritise changes. Offer collaborative refinement as
 the next step.
+
+If the audit established a target role, confirmed evidence, or `[VERIFY]` items,
+offer to create or update `workspace/profile/<name>.md` using
+`templates/candidate-profile.md`. Do not write the profile unless the user agrees.

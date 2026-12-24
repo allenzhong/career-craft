@@ -2,6 +2,24 @@
 
 Choose structure by evidence and target, not by habit.
 
+## Default architecture
+
+Use only sections that strengthen the application:
+
+1. Name and contact details
+2. Target role/title
+3. Professional summary
+4. Core capabilities or technical skills
+5. Professional experience
+6. Selected projects (when they add evidence)
+7. Education
+8. Certifications
+9. Optional: publications, awards, community contribution, languages
+
+Do not include references, full street address, photo, date of birth, marital
+status, generic objective statements, or decorative skill bars unless requested
+and appropriate for the target market.
+
 ## Early career or graduate
 
 1. Header and target title
