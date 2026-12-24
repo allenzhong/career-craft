@@ -17,15 +17,15 @@ If no file was supplied, ask for the PDF path and stop.
 
 ## Reading the PDF
 
-Read the PDF yourself with the Read tool. Do not shell out to `pdftotext`, poppler,
-Python, or any other converter, and do not ask the user to install tooling — this
-skill must work on a machine with nothing set up.
+Read the PDF yourself with the agent's file reader. Do not shell out to `pdftotext`,
+poppler, Python, or any other converter, and do not ask the user to install tooling
+— this skill must work on a machine with nothing set up.
 
-- Pass the PDF path to Read. It handles both text-layer PDFs and scans or image
-  exports, so a resume that was flattened to an image still imports.
-- Read covers at most 20 pages per request, and the `pages` parameter is required
-  above 10 pages. Resumes are normally one to three pages; for anything longer,
-  read in ranges (`"1-10"`, `"11-20"`) and assemble the sections in order.
+- Pass the PDF path to the file reader. Prefer a reader that handles both
+  text-layer PDFs and scans or image exports, so a resume that was flattened to an
+  image still imports.
+- If the reader limits pages per request, read longer files in ranges and assemble
+  the sections in order. Resumes are normally one to three pages.
 - Read the whole document before writing anything. Contact details, dates, and role
   boundaries often only resolve once later pages are visible.
 

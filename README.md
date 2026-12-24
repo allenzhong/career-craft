@@ -1,8 +1,10 @@
-# Career Craft for Claude Code
+# Career Craft
 
-A coaching-first Claude Code project for helping job seekers understand, practise,
-and improve CV/resume writing, as well as tailoring applications, auditing content,
-redesigning sections, and producing print-ready A4 layouts.
+A coaching-first project for helping job seekers understand, practise, and improve
+CV/resume writing, as well as tailoring applications, auditing content, redesigning
+sections, and producing print-ready A4 layouts. It works with Claude Code, Codex,
+Cursor / Grok Build, GitHub Copilot, Gemini CLI, OpenCode, and other agents that
+read `AGENTS.md` and `.agents/skills/`.
 
 The same coaching foundation is intended to support later interview-prep and
 workplace-English practice. Those pillars are not in this release; the shared
@@ -14,15 +16,25 @@ structure to try, and then reviews and refines the user's draft.
 
 ## Quick start
 
-1. Unzip the project and open a terminal in the `resume-refiner` folder.
+1. Clone or unzip the project and open the `career-craft` folder in your agent.
 2. Put source files and job descriptions anywhere inside the project (the suggested
    locations are `workspace/input/` and `workspace/job-descriptions/`).
-3. Start Claude Code with `claude`.
-4. Type `/` to see the project skills, then invoke one of the commands below.
+3. Start the agent from the project root so it loads `AGENTS.md` and the skills.
+4. Invoke a skill by name. In Claude Code and Cursor, type `/` to see the project
+   skills as slash commands. In Codex, Copilot, Gemini CLI, and OpenCode, ask for
+   the skill by name, for example `audit-resume` or `use the audit-resume skill`.
 
-Claude Code now recommends project skills in `.claude/skills/`. They still appear
-and run as slash commands. Existing `.claude/commands/` remains compatible, but
-skills can bundle supporting instructions and references.
+Shared instructions live in `AGENTS.md`. Canonical skills live in `.agents/skills/`.
+Claude Code still loads the same instructions through the one-line `CLAUDE.md` shim
+(`@AGENTS.md`) and still discovers the same skills through the `.claude/skills`
+symlink, which points at `../.agents/skills`.
+
+On Windows, Git may check that symlink out as a plain text file unless symlink
+support is enabled. Turn on Developer Mode, or run
+`git config --global core.symlinks true` before cloning. If `.claude/skills` is not
+a directory after clone, recreate it with
+`mklink /D .claude\skills ..\.agents\skills` from an elevated prompt, or copy
+`.agents/skills` to `.claude/skills`.
 
 ## Commands
 
@@ -80,9 +92,10 @@ candidate's exact wording — it converts format, not prose — and flags anythi
 could not read cleanly with `[VERIFY: ...]` markers for the user to check against
 the original.
 
-Claude reads the PDF itself. There is nothing to install — no poppler, no Python,
-no conversion tool — and scanned or image-only PDFs import the same way as ones
-with a text layer.
+The agent reads the PDF itself when the host tool can open PDF files. There is
+nothing to install — no poppler, no Python, no conversion tool — and scanned or
+image-only PDFs import the same way as ones with a text layer when the reader can
+see the page.
 
 Because the text is transcribed rather than copied, proofread the `[VERIFY: ...]`
 markers against the original before using the file. Dates, metrics, and contact
@@ -98,7 +111,7 @@ Tone: confident, concise
 
 The first response will normally explain what is working, what is unclear, ask a few
 questions, and give a drafting scaffold. After the user replies with evidence or a
-new attempt, Claude provides feedback and a grounded refined version.
+new attempt, the agent provides feedback and a grounded refined version.
 
 Experience practice:
 
@@ -169,7 +182,10 @@ For an urgent application, the user can explicitly request `direct rewrite` or
 ## Project map
 
 ```text
-.claude/skills/            Slash-command workflows
+AGENTS.md                  Shared coaching foundation for every supported agent
+CLAUDE.md                  One-line Claude Code shim that loads AGENTS.md
+.agents/skills/            Canonical skill workflows
+.claude/skills             Compatibility symlink to ../.agents/skills
 rules/                     Shared coaching rules and CV-specific editorial rules
 references/                Detailed checklists and layout recipes
 templates/                 Starter resume, candidate profile, and HTML/CSS templates
@@ -194,13 +210,14 @@ bash tests/run-behaviour.sh --judge  # behavioural: runs the commands, grades th
 ```
 
 `tests/run-tests.sh` checks skill frontmatter, that every referenced file exists,
-that the README commands table matches the skills on disk, that `CLAUDE.md` stays
-the shared coaching foundation, and that candidate material stays git-ignored. Run
-it after editing the project; it wraps `scripts/validate.sh`, so there is no need
-to run that separately.
+that the README commands table matches the skills on disk, that `AGENTS.md` stays
+the shared coaching foundation, that `.claude/skills` resolves to `.agents/skills`,
+and that candidate material stays git-ignored. Run it after editing the project; it
+wraps `scripts/validate.sh`, so there is no need to run that separately.
 
 `tests/run-behaviour.sh` runs the coaching commands headlessly against
 `tests/fixtures/poor-resume.md` and grades the responses against the pass criteria
 in `tests/fixtures/poor-resume-evaluation-guide.md` — mainly to catch the tool
-regressing into a rewrite-first assistant. It costs tokens and takes about a minute
-per scenario, so it is not a per-commit check.
+regressing into a rewrite-first assistant. It defaults to `claude -p`; set
+`CAREER_CRAFT_CLI` to use another headless agent command. It costs tokens and takes
+about a minute per scenario, so it is not a per-commit check.

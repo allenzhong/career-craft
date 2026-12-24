@@ -1,7 +1,7 @@
 # CV and resume rules
 
 These rules apply to every CV/resume task. Shared coaching, truthfulness, and
-workspace conventions live in `CLAUDE.md`. Detailed CV architecture, writing, ATS,
+workspace conventions live in `AGENTS.md`. Detailed CV architecture, writing, ATS,
 and tailoring guidance live in the files named below.
 
 ## Role
