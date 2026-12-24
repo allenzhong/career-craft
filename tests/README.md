@@ -28,8 +28,13 @@ It wraps `scripts/validate.sh` and adds the checks that catch real drift:
 - **README sync** — every skill has a row in the commands table and every
   documented command has a skill. This catches both directions of drift.
 - **Workspace layout** — the `.gitkeep` files survive, and candidate material in
-  `workspace/resumes/` and `workspace/output/` is genuinely git-ignored. Verified
+  `workspace/input/`, `workspace/job-descriptions/`, `workspace/resumes/`,
+  `workspace/profile/`, and `workspace/output/` is genuinely git-ignored. Verified
   with `git check-ignore`, not by reading `.gitignore`.
+- **Shared foundation** — `CLAUDE.md` keeps the coaching loop and truthfulness
+  rules, CV architecture lives in `rules/cv.md` and
+  `references/section-architecture.md`, every CV skill names `rules/cv.md`, and
+  `/build-profile` plus `templates/candidate-profile.md` stay cross-referenced.
 - **Fixtures** — the fixture files exist, and every command and path the
   evaluation guide suggests still resolves.
 
@@ -77,6 +82,9 @@ hand — their output is a file to inspect, not a response to grade.
 - **`/import-resume`** — needs a PDF fixture and produces a file rather than a
   response. Test by hand against a real resume and check the `[VERIFY: ...]`
   markers, which is the part most likely to regress.
+- **`/build-profile`** — writes an optional private file under `workspace/profile/`.
+  Test by hand: confirm it omits sensitive PII, leaves unknown fields blank, and
+  that other skills still run when no profile exists.
 - **`/render-resume`** — produces HTML whose real test is printing it to A4 and
   looking at the page breaks. `rules/ats-and-layout.md` is the checklist.
 - **Whether the coaching actually teaches anyone anything.** No harness measures

@@ -8,9 +8,10 @@ argument-hint: "[resume file or pasted statement] [target role/JD optional]"
 
 Refine: $ARGUMENTS
 
-Read `rules/editorial-style.md`, `rules/truthfulness.md`,
+Read `rules/cv.md`, `rules/editorial-style.md`, `rules/truthfulness.md`,
 `references/coaching-method.md`, and
-`references/personal-statement-framework.md`.
+`references/personal-statement-framework.md`. If a file exists under
+`workspace/profile/`, read it for reusable context; if none exists, continue.
 
 ## Workflow
 
@@ -46,3 +47,7 @@ After the user drafts or explicitly requests direct editing, use:
 1. `Refined statement`
 2. `Why this version is stronger` — up to three concise bullets
 3. `Verify` — only unresolved facts that materially matter
+
+If the target role or confirmed evidence changed, offer to update
+`workspace/profile/<name>.md` using `templates/candidate-profile.md`. Do not write
+the profile unless the user agrees.

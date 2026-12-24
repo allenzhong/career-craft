@@ -1,7 +1,14 @@
 workspace/output/*.pdf
 workspace/output/*.html
+workspace/output/*.md
 workspace/resumes/*.pdf
 workspace/resumes/*.md
+workspace/input/*
+!workspace/input/.gitkeep
+workspace/job-descriptions/*
+!workspace/job-descriptions/.gitkeep
+workspace/profile/*
+!workspace/profile/.gitkeep
 .DS_Store
 
 tests/output/

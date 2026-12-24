@@ -8,9 +8,10 @@ argument-hint: "[experience text/file] [target role/JD optional]"
 
 Refine: $ARGUMENTS
 
-Read `rules/editorial-style.md`, `rules/truthfulness.md`,
+Read `rules/cv.md`, `rules/editorial-style.md`, `rules/truthfulness.md`,
 `references/coaching-method.md`, `references/experience-writing-framework.md`, and,
-when a JD is provided, `rules/tailoring.md`.
+when a JD is provided, `rules/tailoring.md`. If a file exists under
+`workspace/profile/`, read it for reusable context; if none exists, continue.
 
 ## Workflow
 
@@ -50,3 +51,7 @@ After the user replies, return:
 - `Refined version`
 - `Principle to reuse next time`
 - `Evidence to verify`, only when needed
+
+If the user confirmed new evidence or left `[VERIFY]` items, offer to update
+`workspace/profile/<name>.md` using `templates/candidate-profile.md`. Do not write
+the profile unless the user agrees.

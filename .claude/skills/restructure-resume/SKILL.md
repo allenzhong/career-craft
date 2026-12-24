@@ -8,8 +8,10 @@ argument-hint: "[resume file/text] [target role/JD optional]"
 
 Restructure: $ARGUMENTS
 
-Read `rules/editorial-style.md`, `rules/ats-and-layout.md`, and
-`references/section-architecture.md`.
+Read `rules/cv.md`, `rules/editorial-style.md`, `rules/ats-and-layout.md`,
+`rules/truthfulness.md`, and `references/section-architecture.md`. If a file exists
+under `workspace/profile/`, read it for target-role context; if none exists,
+continue.
 
 ## Workflow
 

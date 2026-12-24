@@ -1,5 +1,7 @@
 # ATS and layout rules
 
+Keep CV language concise, credible, ATS-friendly, and confident without hype.
+
 ## Content and parsing
 
 - Use standard headings such as Professional Summary, Skills, Experience,

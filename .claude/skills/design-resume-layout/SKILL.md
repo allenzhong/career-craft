@@ -8,8 +8,9 @@ argument-hint: "[resume file/text] [ATS clean|professional accent|modern two col
 
 Design for: $ARGUMENTS
 
-Read `rules/ats-and-layout.md`, `references/layout-recipes.md`, and
-`references/section-architecture.md`.
+Read `rules/cv.md`, `rules/ats-and-layout.md`, `references/layout-recipes.md`, and
+`references/section-architecture.md`. If a file exists under `workspace/profile/`,
+read it for target market or length context; if none exists, continue.
 
 ## Workflow
 

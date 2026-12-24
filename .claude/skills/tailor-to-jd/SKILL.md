@@ -8,8 +8,10 @@ argument-hint: "[resume file/text] [job description file/text]"
 
 Inputs: $ARGUMENTS
 
-Read `rules/tailoring.md`, `rules/truthfulness.md`,
-`references/resume-quality-checklist.md`, and `references/coaching-method.md`.
+Read `rules/cv.md`, `rules/tailoring.md`, `rules/truthfulness.md`,
+`rules/editorial-style.md`, `references/resume-quality-checklist.md`, and
+`references/coaching-method.md`. If a file exists under `workspace/profile/`, read
+it for reusable context; if none exists, continue.
 
 ## Required workflow
 
@@ -46,3 +48,8 @@ After user input or an explicit direct-rewrite request:
 
 If requested, also provide a requirement-to-evidence table with exact resume
 evidence, but keep it separate from the submission document.
+
+After gathering the target role, JD path, confirmed evidence, or new `[VERIFY]`
+items, offer to create or update `workspace/profile/<name>.md` using
+`templates/candidate-profile.md`. Do not write the profile unless the user agrees.
+Never store street address, phone number, or other sensitive PII in the profile.

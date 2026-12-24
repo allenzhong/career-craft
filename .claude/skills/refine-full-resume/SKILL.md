@@ -8,8 +8,11 @@ argument-hint: "[resume file] [target role/JD optional]"
 
 Resume and context: $ARGUMENTS
 
-Read all files in `rules/`. Read `references/resume-quality-checklist.md` and
-`references/coaching-method.md`.
+Read `rules/cv.md` and all other files in `rules/`. Read
+`references/resume-quality-checklist.md`, `references/section-architecture.md`,
+`references/experience-writing-framework.md`, and `references/coaching-method.md`.
+If a file exists under `workspace/profile/`, read it for reusable context; if none
+exists, continue.
 
 ## Workflow
 
@@ -51,3 +54,7 @@ For Phase 2:
 2. What the user's revisions improved
 3. Material changes made
 4. Information to verify or add
+
+If confirmed evidence or `[VERIFY]` items changed, offer to update
+`workspace/profile/<name>.md` using `templates/candidate-profile.md`. Do not write
+the profile unless the user agrees.

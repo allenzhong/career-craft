@@ -8,8 +8,10 @@ argument-hint: "[resume Markdown file] [layout mode] [accent colour optional]"
 
 Render: $ARGUMENTS
 
-Read `rules/ats-and-layout.md`, `references/layout-recipes.md`, and the source resume.
-Use the relevant starter in `templates/` as a structural reference.
+Read `rules/cv.md`, `rules/ats-and-layout.md`, `rules/truthfulness.md`,
+`references/layout-recipes.md`, and the source resume. Use the relevant starter in
+`templates/` as a structural reference. If a file exists under `workspace/profile/`,
+read it for target-market context; if none exists, continue.
 
 ## Required behaviour
 

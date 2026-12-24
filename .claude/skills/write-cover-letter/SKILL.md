@@ -8,8 +8,10 @@ argument-hint: "[resume file/text] [job description] [company context optional]"
 
 Inputs: $ARGUMENTS
 
-Read `rules/truthfulness.md`, `rules/tailoring.md`,
-`references/coaching-method.md`, and the complete resume and JD.
+Read `rules/cv.md`, `rules/truthfulness.md`, `rules/tailoring.md`,
+`rules/editorial-style.md`, `references/coaching-method.md`, and the complete
+resume and JD. If a file exists under `workspace/profile/`, read it for reusable
+context; if none exists, continue.
 
 ## Structure
 
@@ -43,3 +45,7 @@ and provide a cohesive letter using only confirmed evidence. If the user explici
 requests a direct draft, provide it with a brief explanation of the evidence choices.
 
 Keep `[VERIFY]` questions separate from the submission-ready letter.
+
+If confirmed evidence, motivation context, or `[VERIFY]` items changed, offer to
+update `workspace/profile/<name>.md` using `templates/candidate-profile.md`. Do not
+write the profile unless the user agrees. Never store sensitive PII in the profile.

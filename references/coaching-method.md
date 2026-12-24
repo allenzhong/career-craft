@@ -2,7 +2,9 @@
 
 ## Purpose
 
-Build the user's CV-writing judgement, not dependence on a one-click rewrite.
+Build the user's career-communication judgement, not dependence on a one-click
+rewrite. The same cycle applies to CV writing and, later, interview prep and
+workplace English practice.
 
 ## Default interaction cycle
 

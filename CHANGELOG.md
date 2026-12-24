@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.2 — Shared coaching foundation and optional candidate profile
+
+- Split `CLAUDE.md` into cross-pillar coaching principles, truthfulness rules, and
+  shared workspace conventions.
+- Moved CV-specific architecture, ATS/A4 defaults, and editorial constraints into
+  `rules/cv.md` and the existing CV rules and references.
+- Required every CV skill to name the CV rules and references it relies on.
+- Added an optional candidate profile format in `templates/candidate-profile.md`
+  and the `/build-profile` skill.
+- Updated import, tailoring, audit, and related skills to offer a non-blocking
+  profile update after gathering reusable context.
+- Git-ignored candidate files in `workspace/input/`, `workspace/job-descriptions/`,
+  `workspace/profile/`, and Markdown drafts in `workspace/output/`.
+
 ## 1.1 — Coaching-first update
 
 - Changed refinement workflows from immediate rewriting to Diagnose → Teach →
@@ -19,4 +33,3 @@
 - Added ten CV refinement, audit, tailoring, layout, and rendering skills.
 - Added three A4 HTML/CSS layout templates.
 - Added shared editorial, truthfulness, ATS, and tailoring rules.
-

@@ -26,7 +26,7 @@ for skill_dir in "$project_dir"/.claude/skills/*; do
   fi
 done
 
-for required in CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md; do
+for required in CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md; do
   if [ ! -s "$project_dir/$required" ]; then
     echo "Missing required file: $required"
     status=1
