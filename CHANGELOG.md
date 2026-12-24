@@ -10,6 +10,9 @@
   with the source Markdown, render, extract text, inspect every page PNG, revise.
 - Made `/design-resume-layout` recommend one or two layouts and two or three
   print-safe palettes from the candidate profile, CV shape, and target market.
+- Expanded the curated palette library to ten print-safe sets, each defining the
+  same `:root` tokens, while keeping the first recommendation to two or three
+  best-fit choices.
 - Fixed print CSS on the existing templates: hanging indents, clickable links,
   heading letter-spacing isolation, and shared `:root` colour tokens.
 - Git-ignored generated PNG previews and text dumps in `workspace/output/`.

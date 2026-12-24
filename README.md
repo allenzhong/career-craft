@@ -180,7 +180,8 @@ For an urgent application, the user can explicitly request `direct rewrite` or
   technology CVs reviewed by a person. Keep an ATS Clean companion when unsure.
 
 `/design-resume-layout` recommends one or two of these from the CV shape and target
-market, plus two or three print-safe palettes.
+market, plus two or three print-safe palettes from the library in
+`references/layout-recipes.md`. The full catalog currently holds ten curated sets.
 
 ## Output principles
 

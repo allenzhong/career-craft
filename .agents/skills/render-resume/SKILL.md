@@ -13,8 +13,9 @@ Read `rules/cv.md`, `rules/ats-and-layout.md`, `rules/truthfulness.md`,
 `templates/` as a structural reference. If a file exists under `workspace/profile/`,
 read it for target-market, tone, and palette context; if none exists, continue.
 
-If layout or palette is unspecified, recommend from the profile and CV cues, then
-confirm before rendering unless the user already chose.
+If layout or palette is unspecified, recommend two or three best-fit palettes from
+the library in `references/layout-recipes.md`, then confirm before rendering
+unless the user already chose. The user may browse the full library there.
 
 ## Required behaviour
 

@@ -23,8 +23,11 @@ continue from the CV and the user's prompt.
 3. Recommend one or two best-fit layouts from ATS Clean, Professional Accent,
    Modern Two Column, and Fixed Sidebar. Explain in one sentence why each matches
    the content and region.
-4. Recommend two or three print-safe palettes from `references/layout-recipes.md`,
-   each with a short rationale, and invite the user to choose or adjust.
+4. Recommend two or three best-fit print-safe palettes from the library in
+   `references/layout-recipes.md`, using profile, personality, industry, and
+   region. Give a short rationale for each. Mention that the user can browse or
+   pick any other set from that full library. Do not list every palette unless
+   asked.
 5. List only the useful knobs: palette, density/spacing, sidebar versus single
    column, and subtle card styling.
 6. Define page count, grid, margins, typography, spacing, colour, section hierarchy,
@@ -40,7 +43,8 @@ choose. Do not jump straight to a rendered file unless asked.
 
 1. `Content and market read`
 2. `Recommended layouts` — one or two options, with why
-3. `Palette options` — two or three curated choices
+3. `Palette options` — two or three curated choices, plus a pointer to the full
+   library in `references/layout-recipes.md`
 4. `Adjustable options`
 5. `A4 design specification` with exact dimensions and type sizes
 6. `Section map` by page and region

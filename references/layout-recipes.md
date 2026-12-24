@@ -3,60 +3,166 @@
 ## Shared palette tokens
 
 Every HTML template exposes the same `:root` tokens so a palette swap does not
-change geometry:
+change geometry. Every curated palette below defines this full set:
 
-- `--accent` — rules, bars, and small labels
+- `--ink` — body text
+- `--muted` — dates, locations, secondary detail
 - `--heading` — name and section titles
+- `--accent` — rules, bars, and small labels
 - `--accent-deep` — links and darker heading contrast
 - `--card-tint` — pale metadata or skills cards
 - `--sidebar-tint` — sidebar or quiet panel fill
-- `--ink` / `--muted` — body and secondary text
+- `--sidebar-ink` — sidebar body text
+- `--rule` — hairline dividers
 
 Keep body text dark and tints pale. After a swap, check the page in colour and in
 black and white: headings must stay readable when the accent prints as grey.
+Avoid saturated blues, purples, and gradients.
 
-Recommend two or three palettes from the candidate profile and CV cues, then let
-the user choose. Do not lock every CV to one house colour.
+`/design-resume-layout` recommends only two or three best-fit palettes from this
+library, using the candidate profile, personality, and industry. The user can
+browse or pick any other set here. Do not dump all ten palettes into the first
+recommendation.
 
 ### Sage and ink green
 
 Best for: calm, modern NZ/AU technology CVs.
 
-- `--accent: #5f7460`
+- `--ink: #1d2420`
+- `--muted: #4d5852`
 - `--heading: #1b3328`
+- `--accent: #5f7460`
 - `--accent-deep: #2c4336`
 - `--card-tint: #f4efe6`
 - `--sidebar-tint: #eef3ec`
+- `--sidebar-ink: #243028`
+- `--rule: #c9d3c8`
 
 ### Deep slate and warm charcoal
 
-Best for: senior, enterprise, finance, and conservative professional services.
+Best for: senior, enterprise, and conservative professional services.
 
-- `--accent: #3d4c5c`
+- `--ink: #1f2328`
+- `--muted: #4f5862`
 - `--heading: #1f2933`
+- `--accent: #3d4c5c`
 - `--accent-deep: #243140`
 - `--card-tint: #f3f1ec`
 - `--sidebar-tint: #eef1f4`
+- `--sidebar-ink: #24303a`
+- `--rule: #c9d0d6`
 
 ### Muted teal
 
 Best for: product, platform, and startup engineering.
 
-- `--accent: #3d6f73`
+- `--ink: #1c2425`
+- `--muted: #4c5859`
 - `--heading: #1d3336`
+- `--accent: #3d6f73`
 - `--accent-deep: #24484c`
 - `--card-tint: #f3eee6`
 - `--sidebar-tint: #eaf2f2`
+- `--sidebar-ink: #223436`
+- `--rule: #c5d4d4`
 
 ### Warm terracotta
 
 Best for: design, research, and product roles that can carry a warmer accent.
 
-- `--accent: #a15c45`
+- `--ink: #241f1d`
+- `--muted: #5a514c`
 - `--heading: #3a2a26`
+- `--accent: #a15c45`
 - `--accent-deep: #7a4334`
 - `--card-tint: #f6efe8`
 - `--sidebar-tint: #f4eee9`
+- `--sidebar-ink: #322824`
+- `--rule: #ddd0c6`
+
+### Classic navy and mist
+
+Best for: finance, consulting, enterprise, and formal NZ/UK applications.
+
+- `--ink: #1b212b`
+- `--muted: #4d5663`
+- `--heading: #1a2744`
+- `--accent: #3d5270`
+- `--accent-deep: #24344c`
+- `--card-tint: #f3f1ec`
+- `--sidebar-tint: #eef1f5`
+- `--sidebar-ink: #222a36`
+- `--rule: #c9d0d8`
+
+### Steel blue and silver
+
+Best for: data, AI, infrastructure, and platform engineering.
+
+- `--ink: #1c2329`
+- `--muted: #4e5962`
+- `--heading: #1e2c38`
+- `--accent: #4a6274`
+- `--accent-deep: #2f4554`
+- `--card-tint: #f2f3f4`
+- `--sidebar-tint: #eef1f3`
+- `--sidebar-ink: #243038`
+- `--rule: #c8d0d5`
+
+### Warm espresso and sand
+
+Best for: leadership, editorial, operations, and people-facing roles.
+
+- `--ink: #241f1b`
+- `--muted: #5a524a`
+- `--heading: #2c241c`
+- `--accent: #6b5344`
+- `--accent-deep: #3f3228`
+- `--card-tint: #f6f0e6`
+- `--sidebar-tint: #f3eee6`
+- `--sidebar-ink: #2e2822`
+- `--rule: #ddd4c8`
+
+### Muted plum and stone
+
+Best for: refined UX, product, and creative roles that still need restraint.
+
+- `--ink: #231f24`
+- `--muted: #585158`
+- `--heading: #2e2730`
+- `--accent: #6a5a68`
+- `--accent-deep: #433844`
+- `--card-tint: #f4f0f1`
+- `--sidebar-tint: #f0ecee`
+- `--sidebar-ink: #2c262c`
+- `--rule: #d8d0d4`
+
+### Forest and linen
+
+Best for: grounded senior, sustainability, and NZ/AU professional CVs.
+
+- `--ink: #1c2420`
+- `--muted: #4d5851`
+- `--heading: #1c2b22`
+- `--accent: #4d6754`
+- `--accent-deep: #2a3d32`
+- `--card-tint: #f5f1e8`
+- `--sidebar-tint: #eef2ea`
+- `--sidebar-ink: #243028`
+- `--rule: #cdd6cc`
+
+### Monochrome ink and paper
+
+Best for: ultra-minimal, legal, academic, and conservative print-first CVs.
+
+- `--ink: #1a1a1a`
+- `--muted: #4f4f4f`
+- `--heading: #1a1a1a`
+- `--accent: #3a3a3a`
+- `--accent-deep: #222222`
+- `--card-tint: #f4f4f2`
+- `--sidebar-tint: #f0f0ee`
+- `--sidebar-ink: #222222`
+- `--rule: #cfcfcf`
 
 Professional Accent may keep its original warm gold (`#A87818` / `#F7F0DE`) when
 the user prefers that established look.

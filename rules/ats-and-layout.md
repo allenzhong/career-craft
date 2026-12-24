@@ -42,8 +42,9 @@ Colour, weight, spacing, and alignment should clarify information, not decorate 
 Maintain sufficient contrast. Use an accent colour sparingly for headings, rules,
 or small labels, never for long body text.
 
-Recommend palettes from `references/layout-recipes.md` using the candidate profile
-and CV cues. Swap only the shared `:root` tokens.
+Recommend two or three palettes from the library in `references/layout-recipes.md`
+using the candidate profile and CV cues. The user may browse the full library.
+Swap only the shared `:root` tokens.
 
 ## PDF export
 

@@ -433,11 +433,52 @@ else
   fail "/design-resume-layout does not recommend profile-aware palettes"
 fi
 
+if grep -q 'two or three' "$canonical_skills/design-resume-layout/SKILL.md" && grep -q 'full library' "$canonical_skills/design-resume-layout/SKILL.md"; then
+  pass "/design-resume-layout keeps palette recommendations to two or three choices"
+else
+  fail "/design-resume-layout does not keep palette recommendations concise"
+fi
+
 if grep -q 'Fixed Sidebar' references/layout-recipes.md && grep -q 'Sage and ink green' references/layout-recipes.md; then
   pass "layout recipes document Fixed Sidebar and curated palettes"
 else
   fail "layout recipes are missing Fixed Sidebar or curated palettes"
 fi
+
+palette_count="$(grep -c -- '--sidebar-ink:' references/layout-recipes.md)"
+if [ "$palette_count" -ge 8 ] && [ "$palette_count" -le 10 ]; then
+  pass "layout recipes define $palette_count curated palettes"
+else
+  fail "layout recipes should define 8–10 curated palettes" "found $palette_count --sidebar-ink tokens"
+fi
+
+for palette_name in \
+  'Sage and ink green' \
+  'Deep slate and warm charcoal' \
+  'Muted teal' \
+  'Warm terracotta' \
+  'Classic navy and mist' \
+  'Steel blue and silver' \
+  'Warm espresso and sand' \
+  'Muted plum and stone' \
+  'Forest and linen' \
+  'Monochrome ink and paper'
+do
+  if grep -q "$palette_name" references/layout-recipes.md; then
+    pass "palette library includes $palette_name"
+  else
+    fail "palette library is missing $palette_name"
+  fi
+done
+
+for token in '--ink:' '--muted:' '--heading:' '--accent:' '--accent-deep:' '--card-tint:' '--sidebar-tint:' '--sidebar-ink:' '--rule:'; do
+  token_count="$(grep -c -- "$token" references/layout-recipes.md)"
+  if [ "$token_count" -ge 10 ]; then
+    pass "every curated palette defines $token"
+  else
+    fail "palette token $token is incomplete" "found $token_count definitions"
+  fi
+done
 
 # ---------------------------------------------------------------------------
 group "Test fixtures"
