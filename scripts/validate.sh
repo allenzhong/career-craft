@@ -3,13 +3,45 @@ set -eu
 
 project_dir="$(cd "$(dirname "$0")/.." && pwd)"
 status=0
+canonical_skills="$project_dir/.agents/skills"
+compat_skills="$project_dir/.claude/skills"
 
-for skill_dir in "$project_dir"/.claude/skills/*; do
+if [ ! -d "$canonical_skills" ]; then
+  echo "Missing canonical skills directory: .agents/skills"
+  status=1
+fi
+
+if [ ! -L "$compat_skills" ]; then
+  echo ".claude/skills must be a symlink to ../.agents/skills"
+  status=1
+else
+  link_target="$(readlink "$compat_skills")"
+  if [ "$link_target" != "../.agents/skills" ]; then
+    echo ".claude/skills points to '$link_target', expected '../.agents/skills'"
+    status=1
+  elif [ ! -d "$compat_skills/" ]; then
+    echo ".claude/skills symlink does not resolve"
+    status=1
+  fi
+fi
+
+for skill_dir in "$canonical_skills"/*; do
+  [ -d "$skill_dir" ] || continue
   skill_file="$skill_dir/SKILL.md"
+  skill_name="$(basename "$skill_dir")"
   if [ ! -f "$skill_file" ]; then
     echo "Missing SKILL.md: $skill_dir"
     status=1
     continue
+  fi
+  if [ ! -f "$compat_skills/$skill_name/SKILL.md" ]; then
+    echo "Skill not reachable through .claude/skills: $skill_name"
+    status=1
+  elif [ "$skill_file" -ef "$compat_skills/$skill_name/SKILL.md" ]; then
+    :
+  else
+    echo "Skill path mismatch between .agents/skills and .claude/skills: $skill_name"
+    status=1
   fi
   first_line="$(sed -n '1p' "$skill_file")"
   if [ "$first_line" != "---" ]; then
@@ -26,17 +58,30 @@ for skill_dir in "$project_dir"/.claude/skills/*; do
   fi
 done
 
-for required in CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md; do
+for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md; do
   if [ ! -s "$project_dir/$required" ]; then
     echo "Missing required file: $required"
     status=1
   fi
 done
 
+if [ -s "$project_dir/CLAUDE.md" ]; then
+  claude_shim="$(tr -d '\r' < "$project_dir/CLAUDE.md" | sed '/^[[:space:]]*$/d')"
+  if [ "$claude_shim" != "@AGENTS.md" ]; then
+    echo "CLAUDE.md must be the one-line shim '@AGENTS.md'"
+    status=1
+  fi
+fi
+
 if [ "$status" -eq 0 ]; then
-  skill_count="$(find "$project_dir/.claude/skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
-  echo "Validation passed: $skill_count skills found."
+  skill_count="$(find "$canonical_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+  compat_count="$(find "$compat_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+  if [ "$skill_count" != "$compat_count" ]; then
+    echo "Skill count mismatch: .agents/skills=$skill_count .claude/skills=$compat_count"
+    status=1
+  else
+    echo "Validation passed: $skill_count skills found."
+  fi
 fi
 
 exit "$status"
-

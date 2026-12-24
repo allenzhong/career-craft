@@ -3,7 +3,7 @@
 #
 # These test the things that can actually be wrong in a prompt-based project:
 # malformed skill files, references to files that no longer exist, and drift
-# between the README and the skills on disk. They do not test what Claude says
+# between the README and the skills on disk. They do not test what the agent says
 # when a command runs — see tests/run-behaviour.sh for that.
 #
 # Usage: bash tests/run-tests.sh
@@ -15,6 +15,8 @@ cd "$project_dir"
 pass_count=0
 fail_count=0
 current_group=""
+canonical_skills=".agents/skills"
+compat_skills=".claude/skills"
 
 group() {
   current_group="$1"
@@ -35,7 +37,7 @@ fail() {
 }
 
 skill_dirs() {
-  find .claude/skills -mindepth 1 -maxdepth 1 -type d | sort
+  find "$canonical_skills" -mindepth 1 -maxdepth 1 -type d | sort
 }
 
 # Strip YAML frontmatter so body-only checks do not match the description field.
@@ -52,6 +54,75 @@ if validate_output="$(bash scripts/validate.sh 2>&1)"; then
 else
   fail "validate.sh reports problems" "$validate_output"
 fi
+
+# ---------------------------------------------------------------------------
+group "Tool-agnostic layout"
+# ---------------------------------------------------------------------------
+
+if [ -s AGENTS.md ]; then
+  pass "AGENTS.md is the shared instruction source"
+else
+  fail "AGENTS.md is missing or empty"
+fi
+
+claude_shim="$(tr -d '\r' < CLAUDE.md | sed '/^[[:space:]]*$/d')"
+if [ "$claude_shim" = "@AGENTS.md" ]; then
+  pass "CLAUDE.md is the one-line @AGENTS.md shim"
+else
+  fail "CLAUDE.md is not the one-line @AGENTS.md shim" "found: $claude_shim"
+fi
+
+if grep -q 'Diagnose' CLAUDE.md || grep -q 'Demonstrate' CLAUDE.md; then
+  fail "CLAUDE.md still duplicates the coaching foundation"
+else
+  pass "CLAUDE.md does not duplicate the coaching foundation"
+fi
+
+if [ -d "$canonical_skills" ]; then
+  pass ".agents/skills is the canonical skills directory"
+else
+  fail ".agents/skills is missing"
+fi
+
+if [ -L "$compat_skills" ]; then
+  pass ".claude/skills is a symlink"
+else
+  fail ".claude/skills is not a symlink" "Claude Code compatibility requires .claude/skills -> ../.agents/skills"
+fi
+
+if [ -L "$compat_skills" ]; then
+  link_target="$(readlink "$compat_skills")"
+  if [ "$link_target" = "../.agents/skills" ]; then
+    pass ".claude/skills points to ../.agents/skills"
+  else
+    fail ".claude/skills points to an unexpected target" "found: $link_target"
+  fi
+fi
+
+if [ -d "$compat_skills/" ] && [ -f "$compat_skills/audit-resume/SKILL.md" ]; then
+  pass ".claude/skills resolves from the repo root"
+else
+  fail ".claude/skills does not resolve to skill files"
+fi
+
+canonical_count="$(find "$canonical_skills" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+compat_count="$(find "$compat_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
+if [ "$canonical_count" = "$compat_count" ] && [ "$canonical_count" -gt 0 ]; then
+  pass "canonical and compatibility skill counts match ($canonical_count)"
+else
+  fail "canonical and compatibility skill counts differ" ".agents/skills=$canonical_count .claude/skills=$compat_count"
+fi
+
+for dir in $(skill_dirs); do
+  skill_name="$(basename "$dir")"
+  canonical_file="$canonical_skills/$skill_name/SKILL.md"
+  compat_file="$compat_skills/$skill_name/SKILL.md"
+  if [ -f "$compat_file" ] && [ "$canonical_file" -ef "$compat_file" ]; then
+    pass "$skill_name is the same file through both skill paths"
+  else
+    fail "$skill_name does not resolve identically through .claude/skills"
+  fi
+done
 
 # ---------------------------------------------------------------------------
 group "Skill frontmatter"
@@ -100,11 +171,11 @@ done
 group "Cross-references resolve"
 # ---------------------------------------------------------------------------
 
-# Any project-relative path mentioned in a skill, CLAUDE.md, or the README must
+# Any project-relative path mentioned in a skill, AGENTS.md, or the README must
 # exist. This is what catches a deleted script or a renamed reference file.
 referenced_paths="$(
   grep -ohE '(references|rules|templates|scripts|examples)/[A-Za-z0-9._-]+\.(md|sh|html)' \
-    .claude/skills/*/SKILL.md CLAUDE.md README.md 2>/dev/null | sort -u
+    "$canonical_skills"/*/SKILL.md AGENTS.md README.md 2>/dev/null | sort -u
 )"
 
 if [ -z "$referenced_paths" ]; then
@@ -114,7 +185,7 @@ else
     if [ -e "$path" ]; then
       pass "$path exists"
     else
-      fail "$path is referenced but missing" "$(grep -lE "$path" .claude/skills/*/SKILL.md CLAUDE.md README.md 2>/dev/null | tr '\n' ' ')"
+      fail "$path is referenced but missing" "$(grep -lE "$path" "$canonical_skills"/*/SKILL.md AGENTS.md README.md 2>/dev/null | tr '\n' ' ')"
     fi
   done
 fi
@@ -135,12 +206,18 @@ for dir in $(skill_dirs); do
 done
 
 for command_name in $readme_commands; do
-  if [ -d ".claude/skills/$command_name" ]; then
+  if [ -d "$canonical_skills/$command_name" ]; then
     pass "/$command_name in the README has a skill"
   else
     fail "/$command_name is documented but no skill exists" "stale README row"
   fi
 done
+
+if grep -q 'resume-refiner' README.md; then
+  fail "README still uses the old resume-refiner folder name"
+else
+  pass "README does not use the old resume-refiner folder name"
+fi
 
 # ---------------------------------------------------------------------------
 group "Workspace layout"
@@ -192,46 +269,52 @@ done
 group "Shared foundation and CV split"
 # ---------------------------------------------------------------------------
 
-if grep -q 'Diagnose' CLAUDE.md && grep -q 'Demonstrate' CLAUDE.md; then
-  pass "CLAUDE.md keeps the six-step coaching loop"
+if grep -q 'Diagnose' AGENTS.md && grep -q 'Demonstrate' AGENTS.md; then
+  pass "AGENTS.md keeps the six-step coaching loop"
 else
-  fail "CLAUDE.md is missing the coaching loop"
+  fail "AGENTS.md is missing the coaching loop"
 fi
 
-if grep -q '\[VERIFY:' CLAUDE.md && grep -q 'direct rewrite' CLAUDE.md; then
-  pass "CLAUDE.md keeps VERIFY markers and the direct-rewrite escape hatch"
+if grep -q '\[VERIFY:' AGENTS.md && grep -q 'direct rewrite' AGENTS.md; then
+  pass "AGENTS.md keeps VERIFY markers and the direct-rewrite escape hatch"
 else
-  fail "CLAUDE.md is missing VERIFY or direct-rewrite guidance"
+  fail "AGENTS.md is missing VERIFY or direct-rewrite guidance"
 fi
 
-if grep -q 'references/coaching-method.md' CLAUDE.md && grep -q 'rules/truthfulness.md' CLAUDE.md; then
-  pass "CLAUDE.md points at shared coaching and truthfulness files"
+if grep -q 'references/coaching-method.md' AGENTS.md && grep -q 'rules/truthfulness.md' AGENTS.md; then
+  pass "AGENTS.md points at shared coaching and truthfulness files"
 else
-  fail "CLAUDE.md does not reference coaching-method.md and truthfulness.md"
+  fail "AGENTS.md does not reference coaching-method.md and truthfulness.md"
 fi
 
-if grep -q 'rules/cv.md' CLAUDE.md; then
-  pass "CLAUDE.md points CV tasks at rules/cv.md"
+if grep -q 'rules/cv.md' AGENTS.md; then
+  pass "AGENTS.md points CV tasks at rules/cv.md"
 else
-  fail "CLAUDE.md does not point CV tasks at rules/cv.md"
+  fail "AGENTS.md does not point CV tasks at rules/cv.md"
 fi
 
-if grep -q 'Default CV architecture' CLAUDE.md || grep -q 'ATS-friendly' CLAUDE.md; then
-  fail "CLAUDE.md still contains CV-specific architecture or ATS rules"
+if grep -q 'Default CV architecture' AGENTS.md || grep -q 'ATS-friendly' AGENTS.md; then
+  fail "AGENTS.md still contains CV-specific architecture or ATS rules"
 else
-  pass "CLAUDE.md no longer hardcodes CV architecture or ATS rules"
+  pass "AGENTS.md no longer hardcodes CV architecture or ATS rules"
 fi
 
-if grep -q 'templates/candidate-profile.md' CLAUDE.md && grep -q 'workspace/profile/' CLAUDE.md; then
-  pass "CLAUDE.md documents the optional candidate profile"
+if grep -q 'templates/candidate-profile.md' AGENTS.md && grep -q 'workspace/profile/' AGENTS.md; then
+  pass "AGENTS.md documents the optional candidate profile"
 else
-  fail "CLAUDE.md does not document the optional candidate profile"
+  fail "AGENTS.md does not document the optional candidate profile"
 fi
 
 if [ -s rules/cv.md ] && grep -q 'references/section-architecture.md' rules/cv.md; then
   pass "rules/cv.md holds CV-specific rules and points at section architecture"
 else
   fail "rules/cv.md is missing or does not reference section architecture"
+fi
+
+if grep -q 'AGENTS.md' rules/cv.md; then
+  pass "rules/cv.md points shared conventions at AGENTS.md"
+else
+  fail "rules/cv.md does not point shared conventions at AGENTS.md"
 fi
 
 if grep -q '## Default architecture' references/section-architecture.md; then
@@ -258,13 +341,13 @@ for required_phrase in 'Resume file path' 'Target role' 'English variant' 'VERIF
   fi
 done
 
-if grep -q 'templates/candidate-profile.md' .claude/skills/build-profile/SKILL.md; then
+if grep -q 'templates/candidate-profile.md' "$canonical_skills/build-profile/SKILL.md"; then
   pass "/build-profile references the candidate profile template"
 else
   fail "/build-profile does not reference templates/candidate-profile.md"
 fi
 
-if grep -q 'workspace/profile/' .claude/skills/build-profile/SKILL.md; then
+if grep -q 'workspace/profile/' "$canonical_skills/build-profile/SKILL.md"; then
   pass "/build-profile writes to workspace/profile/"
 else
   fail "/build-profile does not mention workspace/profile/"
@@ -277,7 +360,7 @@ else
 fi
 
 for skill_name in import-resume tailor-to-jd audit-resume refine-full-resume write-cover-letter; do
-  skill_file=".claude/skills/$skill_name/SKILL.md"
+  skill_file="$canonical_skills/$skill_name/SKILL.md"
   if grep -q 'templates/candidate-profile.md' "$skill_file"; then
     pass "/$skill_name offers a candidate profile update"
   else
@@ -296,7 +379,7 @@ for dir in $(skill_dirs); do
   if grep -q 'rules/cv.md' "$skill_file"; then
     pass "/$skill_name references rules/cv.md"
   else
-    fail "/$skill_name does not reference rules/cv.md" "CV behaviour would depend on CLAUDE.md alone"
+    fail "/$skill_name does not reference rules/cv.md" "CV behaviour would depend on AGENTS.md alone"
   fi
 done
 
@@ -315,7 +398,7 @@ done
 # The evaluation guide suggests commands; each must still exist.
 guide_commands="$(grep -oE '^/[a-z-]+' tests/fixtures/poor-resume-evaluation-guide.md | tr -d '/' | sort -u)"
 for command_name in $guide_commands; do
-  if [ -d ".claude/skills/$command_name" ]; then
+  if [ -d "$canonical_skills/$command_name" ]; then
     pass "evaluation guide references /$command_name"
   else
     fail "evaluation guide references /$command_name, which no longer exists"

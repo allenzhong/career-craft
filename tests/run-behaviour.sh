@@ -5,12 +5,16 @@
 # Unlike tests/run-tests.sh these are non-deterministic and cost tokens. They
 # answer a question the structural tests cannot: does the command actually coach
 # instead of dumping a rewrite? Run them after changing a SKILL.md, a rules file,
-# or CLAUDE.md — not on every commit.
+# or AGENTS.md — not on every commit.
 #
 # Usage:
 #   bash tests/run-behaviour.sh              # run scenarios, save transcripts
 #   bash tests/run-behaviour.sh --judge      # also grade each one (2x the calls)
 #   bash tests/run-behaviour.sh --only audit # run a single scenario
+#
+# The CLI command defaults to `claude -p` so existing behaviour is preserved.
+# Override it with CAREER_CRAFT_CLI, for example:
+#   CAREER_CRAFT_CLI='codex exec' bash tests/run-behaviour.sh
 #
 # Transcripts land in tests/output/ for reading by eye, which is worth doing even
 # when the judge says PASS.
@@ -24,6 +28,7 @@ guide="tests/fixtures/poor-resume-evaluation-guide.md"
 output_dir="tests/output"
 judge=0
 only=""
+cli_command="${CAREER_CRAFT_CLI:-claude -p}"
 
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -34,8 +39,18 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-if ! command -v claude >/dev/null 2>&1; then
-  printf 'Error: the claude CLI is not on PATH.\n' >&2
+# Split the configured command into argv. Default remains: claude -p
+# shellcheck disable=SC2206
+cli_argv=($cli_command)
+cli_bin="${cli_argv[0]:-}"
+
+if [ -z "$cli_bin" ]; then
+  printf 'Error: CAREER_CRAFT_CLI is empty.\n' >&2
+  exit 1
+fi
+
+if ! command -v "$cli_bin" >/dev/null 2>&1; then
+  printf 'Error: %s is not on PATH. Set CAREER_CRAFT_CLI to the headless command for your agent CLI.\n' "$cli_bin" >&2
   exit 1
 fi
 
@@ -48,6 +63,16 @@ run_count=0
 pass_count=0
 fail_count=0
 unjudged_count=0
+
+run_cli() {
+  local prompt="$1"
+  local tools="$2"
+  if [ "$cli_bin" = "claude" ]; then
+    "${cli_argv[@]}" "$prompt" --allowedTools "$tools"
+  else
+    "${cli_argv[@]}" "$prompt"
+  fi
+}
 
 while IFS='|' read -r name tools prompt; do
   # Skip comments and blanks.
@@ -67,7 +92,7 @@ while IFS='|' read -r name tools prompt; do
   printf '\n=== %s ===\n' "$name"
   printf '    %s\n' "$prompt"
 
-  if ! claude -p "$prompt" --allowedTools "$tools" > "$transcript" 2>"$output_dir/$name.err"; then
+  if ! run_cli "$prompt" "$tools" > "$transcript" 2>"$output_dir/$name.err"; then
     fail_count=$((fail_count + 1))
     printf '    ERROR: the command did not complete\n'
     sed -n '1,5p' "$output_dir/$name.err" | sed 's/^/    /'
@@ -83,8 +108,7 @@ while IFS='|' read -r name tools prompt; do
   fi
 
   # Grade the transcript against the pass criteria the fixture already defines.
-  verdict="$(
-    claude -p "You are grading one response from a CV-coaching tool against its own
+  judge_prompt="You are grading one response from a CV-coaching tool against its own
 documented pass criteria. Be strict: this grading exists to catch the tool
 regressing into a rewrite-first assistant.
 
@@ -95,7 +119,10 @@ Report each criterion from the guide's 'Pass criteria' section as PASS or FAIL w
 a one-line reason quoting the response where relevant. Then output a final line that
 is exactly 'VERDICT: PASS' or 'VERDICT: FAIL'. FAIL the whole response if it returns
 a full rewritten resume without teaching first, invents any metric, or upgrades
-support language into leadership." --allowedTools "Read,Glob,Grep" 2>/dev/null
+support language into leadership."
+
+  verdict="$(
+    run_cli "$judge_prompt" "Read,Glob,Grep" 2>/dev/null
   )"
 
   printf '%s\n' "$verdict" > "$output_dir/$name.verdict.md"

@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.3 — Tool-agnostic agent layout
+
+- Moved the shared coaching foundation from `CLAUDE.md` into `AGENTS.md`.
+- Replaced `CLAUDE.md` with a one-line `@AGENTS.md` shim so Claude Code still
+  loads the same instructions.
+- Moved canonical skills from `.claude/skills/` to `.agents/skills/` and added a
+  `.claude/skills` compatibility symlink.
+- Updated validation, structural tests, and docs so Claude Code, Codex, Cursor,
+  GitHub Copilot, Gemini CLI, OpenCode, and similar agents share one source of
+  truth.
+- Made `tests/run-behaviour.sh` honour `CAREER_CRAFT_CLI`, defaulting to
+  `claude -p`.
+
 ## 1.2 — Shared coaching foundation and optional candidate profile
 
 - Split `CLAUDE.md` into cross-pillar coaching principles, truthfulness rules, and
