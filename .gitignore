@@ -1,6 +1,9 @@
 workspace/output/*.pdf
 workspace/output/*.html
 workspace/output/*.md
+workspace/output/*.png
+workspace/output/*.txt
+workspace/output/*-preview/
 workspace/resumes/*.pdf
 workspace/resumes/*.md
 workspace/input/*

@@ -58,7 +58,7 @@ for skill_dir in "$canonical_skills"/*; do
   fi
 done
 
-for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md; do
+for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html scripts/render-pdf.sh references/layout-recipes.md; do
   if [ ! -s "$project_dir/$required" ]; then
     echo "Missing required file: $required"
     status=1
@@ -71,6 +71,11 @@ if [ -s "$project_dir/CLAUDE.md" ]; then
     echo "CLAUDE.md must be the one-line shim '@AGENTS.md'"
     status=1
   fi
+fi
+
+if [ ! -x "$project_dir/scripts/render-pdf.sh" ]; then
+  echo "scripts/render-pdf.sh must be executable"
+  status=1
 fi
 
 if [ "$status" -eq 0 ]; then

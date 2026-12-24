@@ -49,8 +49,8 @@ a directory after clone, recreate it with
 | `/tailor-to-jd` | Teach the positioning changes before aligning the resume to a JD |
 | `/audit-resume` | Diagnose and score the resume, then teach the highest-impact writing lesson |
 | `/restructure-resume` | Choose, order, merge, or remove CV sections |
-| `/design-resume-layout` | Create an A4 layout specification and text wireframe |
-| `/render-resume` | Produce print-ready HTML/CSS using a selected layout system |
+| `/design-resume-layout` | Recommend layouts and palettes, then create an A4 specification and text wireframe |
+| `/render-resume` | Produce print-ready HTML/CSS and a verified A4 PDF using a selected layout system |
 | `/write-cover-letter` | Draft a targeted cover letter grounded in resume evidence |
 | `/shorten-text` | Reduce content to a requested length while preserving meaning |
 
@@ -129,15 +129,27 @@ what changed. It will not silently turn the sentence into an invented achievemen
 
 ```text
 /design-resume-layout @workspace/output/jane-refined.md
-Style: ATS clean
+Target market: New Zealand
 Maximum length: 2 pages
 ```
 
 ```text
 /render-resume @workspace/output/jane-refined.md
-Layout: professional accent
-Accent colour: #D6A84B
+Layout: fixed sidebar
+Palette: sage and ink green
 ```
+
+Export a verified PDF with:
+
+```bash
+bash scripts/render-pdf.sh workspace/output/jane-refined.html workspace/output/jane-refined.pdf
+```
+
+The script writes the PDF, checks A4 size and selectable text when Poppler is
+installed, and exports one PNG per page for visual inspection. Fixed-height
+`.page` layouts also fail if a page or column overflows, unless you pass
+`--allow-overflow` to inspect a clipped draft. Generated PDFs, PNGs, and preview
+folders stay git-ignored.
 
 Arguments may also be pasted directly after the command. When no file or text is
 provided, the command asks for the minimum information required.
@@ -154,7 +166,7 @@ provided, the command asks for the minimum information required.
 8. `/restructure-resume`
 9. `/design-resume-layout`
 10. `/render-resume`
-11. Proofread the exported PDF before submission
+11. Run `bash scripts/render-pdf.sh` and inspect every page PNG before submission
 
 For an urgent application, the user can explicitly request `direct rewrite` or
 `text only`. The no-fabrication rules still apply.
@@ -164,8 +176,16 @@ For an urgent application, the user can explicitly request `direct rewrite` or
 - **ATS Clean** — single column, minimal styling, safest for automated parsing.
 - **Professional Accent** — single column with restrained colour and stronger
   hierarchy; suitable for most technology, finance, product, and corporate roles.
-- **Modern Two Column** — compact sidebar plus main experience column; best when a
-  human-readable version is appropriate. Create a separate ATS version when unsure.
+- **Modern Two Column** — compact sidebar plus main experience column on every
+  page; best when a human-readable version is appropriate. Create a separate ATS
+  version when unsure.
+- **Fixed Sidebar** — 26% sage sidebar that continues on every later page; best
+  for NZ/AU/UK technology CVs reviewed by a person. Keep an ATS Clean companion
+  when unsure.
+
+`/design-resume-layout` recommends one or two of these from the CV shape and target
+market, plus two or three print-safe palettes from the library in
+`references/layout-recipes.md`. The full catalog currently holds ten curated sets.
 
 ## Output principles
 
@@ -190,13 +210,13 @@ rules/                     Shared coaching rules and CV-specific editorial rules
 references/                Detailed checklists and layout recipes
 templates/                 Starter resume, candidate profile, and HTML/CSS templates
 examples/                  Before-and-after examples
-scripts/                   Project validation
+scripts/                   Project validation and deterministic PDF export
 tests/                     Structural and behavioural tests
 workspace/input/           Source resumes and notes (git-ignored)
 workspace/job-descriptions/ Target job descriptions (git-ignored)
 workspace/resumes/         Imported Markdown resumes (git-ignored)
 workspace/profile/         Optional candidate profiles (git-ignored)
-workspace/output/          Generated drafts, HTML, and PDFs (git-ignored)
+workspace/output/          Generated drafts, HTML, PDFs, and page previews (git-ignored)
 ```
 
 ## Testing
