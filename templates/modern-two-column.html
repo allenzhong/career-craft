@@ -35,8 +35,12 @@
     :root {
       --ink: #22252a;
       --muted: #565c64;
+      --heading: #27475C;
       --accent: #27475C;
+      --accent-deep: #27475C;
       --tint: #EDF2F5;
+      --card-tint: #EDF2F5;
+      --sidebar-tint: #EDF2F5;
       --rule: #c6d2da;
 
       --page-w: 210mm;
@@ -62,6 +66,7 @@
       font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
       font-size: 9.8pt;
       line-height: 1.38;
+      letter-spacing: 0;
     }
 
     p, li { orphans: 2; widows: 2; }
@@ -92,7 +97,7 @@
     h1 { margin: 0; font-size: 24pt; line-height: 1.05; letter-spacing: -0.3pt; }
     .target {
       margin-top: 1.2mm;
-      color: var(--accent);
+      color: var(--heading);
       font-size: 11.5pt;
       font-weight: 700;
       letter-spacing: .2pt;
@@ -111,7 +116,7 @@
       flex: 0 0 var(--side-w);
       width: var(--side-w);
       padding: 4mm;
-      background: var(--tint);
+      background: var(--sidebar-tint);
       border-top: 1.2pt solid var(--accent);
     }
     .column { flex: 1 1 auto; min-width: 0; }
@@ -128,19 +133,19 @@
       margin: 0 0 2.2mm;
       padding-bottom: 1mm;
       border-bottom: .6pt solid var(--rule);
-      color: var(--accent);
+      color: var(--heading);
       font-size: 11.5pt;
       line-height: 1.2;
       letter-spacing: .2pt;
       break-after: avoid;
     }
 
-    h3 { margin: 3.4mm 0 .6mm; font-size: 10.3pt; break-after: avoid; }
+    h3 { margin: 3.4mm 0 .6mm; font-size: 10.3pt; letter-spacing: 0; break-after: avoid; }
 
     p { margin: 0 0 1.7mm; }
 
-    ul { margin: 1.2mm 0 0; padding-left: 4.4mm; break-before: avoid; }
-    li { margin: 0 0 1mm; }
+    ul { margin: 1.2mm 0 0; padding-left: 4.4mm; list-style-position: outside; break-before: avoid; }
+    li { margin: 0 0 1mm; padding-left: 0.8mm; }
 
     /* Sidebar lists: no markers, so long entries stay readable in a narrow column. */
     .stack { list-style: none; padding: 0; margin: 0; }
@@ -156,6 +161,7 @@
     }
 
     .entry { margin-bottom: 1mm; }
+    .entry h3, .entry .meta { break-after: avoid; }
     .entry-compact { break-inside: avoid; }
 
     .cap { margin-bottom: 1.8mm; }
@@ -165,7 +171,10 @@
     .credential { margin-bottom: 1.6mm; }
     .credential .issuer { color: var(--muted); }
 
-    a { color: inherit; text-decoration: none; }
+    a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 1.2pt; }
+    @media print {
+      a { color: inherit; }
+    }
   </style>
 </head>
 <body>
@@ -177,7 +186,7 @@
       <h1>Candidate Name</h1>
       <div class="target">Target Role</div>
       <div class="contact">
-        Auckland, New Zealand · email@example.com · +64 XX XXX XXXX · linkedin.com/in/example
+        Auckland, New Zealand · <a href="mailto:email@example.com">email@example.com</a> · +64 XX XXX XXXX · <a href="https://linkedin.com/in/example">linkedin.com/in/example</a>
       </div>
     </header>
 

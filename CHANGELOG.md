@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.4 — Verified PDF export and fixed-sidebar layout
+
+- Added `scripts/render-pdf.sh` for deterministic A4 PDF export across Chrome,
+  Chromium, Playwright, Puppeteer, or WeasyPrint, with optional Poppler QA.
+- Added a Fixed Sidebar A4 template whose sidebar continues on page 2, using
+  readable 9–9.5 pt body type and shared palette tokens.
+- Required a content-preservation and visual QA loop in `/render-resume`: compare
+  with the source Markdown, render, extract text, inspect every page PNG, revise.
+- Made `/design-resume-layout` recommend one or two layouts and two or three
+  print-safe palettes from the candidate profile, CV shape, and target market.
+- Fixed print CSS on the existing templates: hanging indents, clickable links,
+  heading letter-spacing isolation, and shared `:root` colour tokens.
+- Git-ignored generated PNG previews and text dumps in `workspace/output/`.
+
 ## 1.3 — Tool-agnostic agent layout
 
 - Moved the shared coaching foundation from `CLAUDE.md` into `AGENTS.md`.

@@ -22,15 +22,20 @@
     :root {
       --ink: #26282b;
       --muted: #5b5f65;
+      --heading: #8a6114;
       --accent: #A87818;
       --accent-deep: #8a6114;   /* headings: darker for contrast at small sizes */
       --tint: #F7F0DE;
+      --card-tint: #F7F0DE;
+      --sidebar-tint: #F7F0DE;
       --rule: #ddd3bd;
     }
 
     @page { size: A4; margin: 15mm; }
 
     * { box-sizing: border-box; }
+
+    html, body { margin: 0; }
 
     /* Tints must survive Print → Save as PDF, where Chrome disables background
        graphics by default. Without this the skills band prints blank. */
@@ -45,6 +50,7 @@
       font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
       font-size: 10.1pt;
       line-height: 1.4;
+      letter-spacing: 0;
     }
 
     p, li { orphans: 2; widows: 2; }
@@ -79,10 +85,11 @@
       margin: 0 0 2.6mm;
       padding-bottom: 1.2mm;
       border-bottom: .7pt solid var(--accent);
-      color: var(--accent-deep);
+      color: var(--heading);
       font-family: Georgia, "Times New Roman", serif;
       font-size: 12.5pt;
       line-height: 1.2;
+      letter-spacing: 0.2pt;
       break-after: avoid;
     }
 
@@ -90,13 +97,14 @@
       margin: 3.4mm 0 .6mm;
       font-size: 10.7pt;
       font-weight: 700;
+      letter-spacing: 0;
       break-after: avoid;
     }
 
     p { margin: 0 0 1.8mm; }
 
-    ul { margin: 1.2mm 0 0; padding-left: 4.8mm; break-before: avoid; }
-    li { margin: 0 0 1.1mm; }
+    ul { margin: 1.2mm 0 0; padding-left: 4.8mm; list-style-position: outside; break-before: avoid; }
+    li { margin: 0 0 1.1mm; padding-left: 1mm; }
 
     .meta {
       display: flex;
@@ -108,11 +116,12 @@
     }
 
     .entry { margin-bottom: 1mm; }
+    .entry h3, .entry .meta { break-after: avoid; }
     .entry-compact { break-inside: avoid; }
 
     .skills {
       padding: 3mm 3.4mm;
-      background: var(--tint);
+      background: var(--card-tint);
       border-left: 1mm solid var(--accent);
       break-inside: avoid;
     }
@@ -124,7 +133,10 @@
     .credential { margin-bottom: 1.4mm; }
     .credential .issuer { color: var(--muted); }
 
-    a { color: inherit; text-decoration: none; }
+    a { color: var(--accent-deep); text-decoration: underline; text-underline-offset: 1.2pt; }
+    @media print {
+      a { color: inherit; }
+    }
   </style>
 </head>
 <body>
@@ -133,7 +145,7 @@
     <h1>Candidate Name</h1>
     <div class="target">Target Role</div>
     <div class="contact">
-      Auckland, New Zealand · email@example.com · +64 XX XXX XXXX · linkedin.com/in/example
+      Auckland, New Zealand · <a href="mailto:email@example.com">email@example.com</a> · +64 XX XXX XXXX · <a href="https://linkedin.com/in/example">linkedin.com/in/example</a>
     </div>
   </header>
 

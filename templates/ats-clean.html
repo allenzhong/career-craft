@@ -18,6 +18,11 @@
     :root {
       --ink: #1f2124;        /* body text */
       --muted: #55595f;      /* dates, locations, secondary detail */
+      --heading: #1f2124;
+      --accent: #1f2124;
+      --accent-deep: #1f2124;
+      --card-tint: #ffffff;
+      --sidebar-tint: #ffffff;
       --rule: #b4b8be;
     }
 
@@ -25,19 +30,21 @@
 
     * { box-sizing: border-box; }
 
+    html, body { margin: 0; }
+
     body {
-      margin: 0;
       color: var(--ink);
       font-family: Arial, "Helvetica Neue", Helvetica, sans-serif;
       font-size: 10.2pt;
       line-height: 1.38;
+      letter-spacing: 0;
     }
 
     /* Never strand a single line of a paragraph or bullet across a page break. */
     p, li { orphans: 2; widows: 2; }
 
     header { margin-bottom: 6mm; }
-    h1 { margin: 0; font-size: 26pt; line-height: 1.04; letter-spacing: -0.2pt; }
+    h1 { margin: 0; color: var(--heading); font-size: 26pt; line-height: 1.04; letter-spacing: -0.2pt; }
     .target {
       margin-top: 1.8mm;
       font-size: 12pt;
@@ -52,6 +59,7 @@
       margin: 0 0 2.4mm;
       padding-bottom: 1.2mm;
       border-bottom: .5pt solid var(--rule);
+      color: var(--heading);
       font-size: 11pt;
       line-height: 1.2;
       text-transform: uppercase;
@@ -59,12 +67,12 @@
       break-after: avoid;          /* heading never ends a page */
     }
 
-    h3 { margin: 3.2mm 0 .6mm; font-size: 10.7pt; break-after: avoid; }
+    h3 { margin: 3.2mm 0 .6mm; font-size: 10.7pt; letter-spacing: 0; break-after: avoid; }
 
     p { margin: 0 0 1.8mm; }
 
-    ul { margin: 1.2mm 0 0; padding-left: 4.8mm; break-before: avoid; }
-    li { margin: 0 0 1.1mm; }
+    ul { margin: 1.2mm 0 0; padding-left: 4.8mm; list-style-position: outside; break-before: avoid; }
+    li { margin: 0 0 1.1mm; padding-left: 1mm; letter-spacing: 0; }
 
     /* Location left, dates right; wraps to two lines rather than colliding. */
     .meta {
@@ -78,6 +86,8 @@
 
     /* Keep the role title, its dates, and the first bullet together. */
     .entry { margin-bottom: 1mm; }
+    .entry h3, .entry .meta { break-after: avoid; }
+    .entry-head { break-inside: avoid; }
     .entry-compact { break-inside: avoid; }
 
     /* Capability rows: label + list, no table, no rating bars. */
@@ -88,7 +98,10 @@
     .credential { margin-bottom: 1.4mm; }
     .credential .issuer { color: var(--muted); }
 
-    a { color: inherit; text-decoration: none; }
+    a { color: inherit; text-decoration: underline; text-underline-offset: 1.2pt; }
+    @media print {
+      a { color: inherit; }
+    }
   </style>
 </head>
 <body>
@@ -97,7 +110,7 @@
     <h1>Candidate Name</h1>
     <div class="target">Target Role</div>
     <div class="contact">
-      Auckland, New Zealand · email@example.com · +64 XX XXX XXXX · linkedin.com/in/example
+      Auckland, New Zealand · <a href="mailto:email@example.com">email@example.com</a> · +64 XX XXX XXXX · <a href="https://linkedin.com/in/example">linkedin.com/in/example</a>
     </div>
   </header>
 

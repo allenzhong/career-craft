@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Candidate Name — Resume</title>
+  <!--
+    Fixed Sidebar — 26% sage sidebar that continues on every A4 page.
+    Best for NZ/AU/UK tech CVs reviewed by a person. Keep an ATS Clean copy
+    when the parsing pipeline is unknown.
+
+    GEOMETRY: millimetres only. A4 is 210 × 297 mm. Sidebar is 54.6 mm (26%).
+    Each .page is an explicit box so the sidebar cannot drop off page 2.
+    Move overflow content between .page elements by hand, then re-render.
+
+    PALETTE: swap the :root tokens only. Keep body text dark and tints pale so
+    the page still reads in black and white.
+
+    ATS: main column comes first in the DOM; CSS grid places the sidebar on the
+    left. Contact details remain real selectable text and links.
+
+    Markup:
+      .page > main.main + aside.sidebar
+      .role-card > .role-row (company/dates, then title/location)
+      .team-card optional
+  -->
+  <style>
+    :root {
+      --ink: #1d2420;
+      --muted: #4d5852;
+      --heading: #1b3328;
+      --accent: #5f7460;
+      --accent-deep: #2c4336;
+      --card-tint: #f4efe6;
+      --sidebar-tint: #eef3ec;
+      --sidebar-ink: #243028;
+      --rule: #c9d3c8;
+      --paper: #ffffff;
+      --page-w: 210mm;
+      --page-h: 297mm;
+      --side-w: 54.6mm;
+    }
+
+    @page { size: A4; margin: 0; }
+
+    * { box-sizing: border-box; }
+
+    html {
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: #e6ebe4;
+      font-family: "Source Sans 3", "Liberation Sans", "Noto Sans", Arial, sans-serif;
+      font-size: 9.5pt;
+      line-height: 1.36;
+      letter-spacing: 0;
+    }
+
+    p, li { orphans: 2; widows: 2; }
+
+    .page {
+      display: grid;
+      grid-template-columns: var(--side-w) 1fr;
+      width: var(--page-w);
+      height: var(--page-h);
+      background: var(--paper);
+      overflow: hidden;
+      break-after: page;
+    }
+    .page:last-of-type { break-after: auto; }
+
+    @media screen {
+      .page { margin: 8mm auto; box-shadow: 0 1px 6px rgba(0,0,0,.22); }
+    }
+
+    .sidebar {
+      grid-column: 1;
+      grid-row: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 11mm 5.2mm 8mm 6mm;
+      background: var(--sidebar-tint);
+      color: var(--sidebar-ink);
+      border-right: 1.6mm solid var(--accent-deep);
+      font-size: 8.3pt;
+      line-height: 1.35;
+    }
+
+    .main {
+      grid-column: 2;
+      grid-row: 1;
+      padding: 11mm 10mm 9mm 8.5mm;
+      min-width: 0;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--heading);
+      font-size: 23.5pt;
+      line-height: 1.05;
+      letter-spacing: -0.2pt;
+      font-weight: 700;
+    }
+
+    .target {
+      margin: 1.6mm 0 0;
+      color: var(--accent-deep);
+      font-size: 11pt;
+      font-weight: 700;
+      letter-spacing: 0.35pt;
+    }
+
+    h2 {
+      margin: 0 0 2.6mm;
+      color: var(--heading);
+      font-size: 10pt;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: 0.55pt;
+      text-transform: uppercase;
+      break-after: avoid;
+    }
+
+    .main h2 {
+      padding-bottom: 1.1mm;
+      border-bottom: 0.7pt solid var(--rule);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 1.8mm;
+      color: var(--accent-deep);
+      font-size: 8.4pt;
+      letter-spacing: 0.5pt;
+    }
+
+    h3, .company, .role-title {
+      letter-spacing: 0;
+    }
+
+    p { margin: 0 0 2mm; }
+
+    a {
+      color: var(--accent-deep);
+      text-decoration: underline;
+      text-underline-offset: 1.2pt;
+      overflow-wrap: break-word;
+    }
+
+    .sidebar a { color: var(--sidebar-ink); }
+
+    .side-block { margin-top: 4.4mm; }
+    .side-block:first-child { margin-top: 0; }
+
+    .contact-list, .stack, .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .contact-list li, .stack li, .timeline li {
+      margin: 0 0 1.5mm;
+    }
+    .label {
+      display: block;
+      color: var(--muted);
+      font-size: 7.6pt;
+      letter-spacing: 0.2pt;
+    }
+
+    .skill-group { margin: 0 0 2mm; }
+    .skill-group strong { display: block; color: var(--heading); font-size: 8.3pt; }
+
+    .main section { margin-top: 5.2mm; }
+    .main section:first-of-type { margin-top: 4.6mm; }
+
+    .role { margin: 0 0 4.2mm; }
+    .role-card {
+      display: grid;
+      gap: 0.6mm;
+      margin: 0 0 2.4mm;
+      padding: 2mm 2.6mm;
+      background: var(--sidebar-tint);
+      border-left: 1.1mm solid var(--accent);
+      break-inside: avoid;
+      break-after: avoid;
+    }
+    .role-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 3mm;
+      align-items: baseline;
+    }
+    .company {
+      color: var(--heading);
+      font-size: 10pt;
+      font-weight: 700;
+    }
+    .dates, .location { color: var(--muted); font-size: 8.6pt; white-space: nowrap; }
+    .role-title { font-size: 9.4pt; font-weight: 700; }
+    .team-card {
+      margin: 0 0 1.8mm;
+      padding: 1.6mm 2.4mm;
+      background: var(--card-tint);
+      break-inside: avoid;
+    }
+    .team-name { font-weight: 700; }
+    .team-desc { margin: 1.4mm 0 1.8mm; color: var(--muted); }
+
+    /* Hanging indent: wrapped lines align with the bullet text, not the marker. */
+    ul.bullets {
+      margin: 0;
+      padding: 0 0 0 4.2mm;
+      list-style: disc;
+      list-style-position: outside;
+    }
+    ul.bullets li {
+      margin: 0 0 1.7mm;
+      padding-left: 1.1mm;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+      padding-top: 4mm;
+      color: var(--muted);
+      font-size: 8pt;
+    }
+
+    .metric { font-weight: 700; }
+  </style>
+</head>
+<body>
+
+  <div class="page">
+    <main class="main">
+      <header>
+        <h1>Candidate Name</h1>
+        <p class="target">Target Role</p>
+      </header>
+
+      <section>
+        <h2>Professional Summary</h2>
+        <p>Replace with the refined summary. Lead with professional identity and the
+        strongest relevant capability, then scope and delivery context.</p>
+      </section>
+
+      <section>
+        <h2>Experience</h2>
+
+        <article class="role">
+          <div class="role-card">
+            <div class="role-row"><span class="company">Employer</span><span class="dates">Month YYYY – Present</span></div>
+            <div class="role-row"><span class="role-title">Job Title</span><span class="location">Auckland</span></div>
+          </div>
+          <div class="team-card"><span class="team-name">Team name</span> · optional warm-beige card</div>
+          <p class="team-desc">Short team or product context, only when it exists in the source.</p>
+          <ul class="bullets">
+            <li>Action, scope, and verified outcome, with a selective <span class="metric">metric</span> only when supplied.</li>
+            <li>Wrapped bullet lines align with the text, not with the bullet marker.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <section class="side-block">
+        <h2>Contact</h2>
+        <ul class="contact-list">
+          <li><span class="label">Location</span>Auckland, New Zealand</li>
+          <li><span class="label">Work rights</span>As stated on the source CV</li>
+          <li><span class="label">Phone</span>+64 XX XXX XXXX</li>
+          <li><span class="label">Email</span><a href="mailto:email@example.com">email@example.com</a></li>
+          <li><span class="label">LinkedIn</span><a href="https://linkedin.com/in/example">linkedin.com/in/<wbr>example</a></li>
+          <li><span class="label">GitHub</span><a href="https://github.com/example">github.com/<wbr>example</a></li>
+        </ul>
+      </section>
+      <section class="side-block">
+        <h2>Technical Skills</h2>
+        <div class="skill-group"><strong>Category</strong>Skill, Skill, Skill</div>
+        <div class="skill-group"><strong>Category</strong>Skill, Skill, Skill</div>
+      </section>
+      <section class="side-block">
+        <h2>Education</h2>
+        <ul class="stack">
+          <li><strong>Qualification</strong><br>Institution · Year</li>
+        </ul>
+      </section>
+      <p class="sidebar-footer">Page 1 of 2</p>
+    </aside>
+  </div>
+
+  <div class="page">
+    <main class="main">
+      <section>
+        <h2>Experience continued</h2>
+        <article class="role">
+          <div class="role-card">
+            <div class="role-row"><span class="company">Earlier Employer</span><span class="dates">Month YYYY – Month YYYY</span></div>
+            <div class="role-row"><span class="role-title">Earlier Job Title</span><span class="location">Location</span></div>
+          </div>
+          <ul class="bullets">
+            <li>Relevant contribution preserved from the source CV.</li>
+            <li>Relevant contribution preserved from the source CV.</li>
+          </ul>
+        </article>
+      </section>
+      <section>
+        <h2>Selected Projects</h2>
+        <article class="role">
+          <div class="role-card">
+            <div class="role-row"><span class="company">Project Name</span><span class="dates"><a href="https://example.com">Live demo</a></span></div>
+          </div>
+          <ul class="bullets">
+            <li>Problem, contribution, technology where supported, and outcome.</li>
+          </ul>
+        </article>
+      </section>
+    </main>
+
+    <aside class="sidebar">
+      <section class="side-block">
+        <h2>Career Timeline</h2>
+        <ul class="timeline">
+          <li><strong>Employer</strong><br>Month YYYY – Present</li>
+          <li><strong>Earlier Employer</strong><br>Month YYYY – Month YYYY</li>
+        </ul>
+      </section>
+      <section class="side-block">
+        <h2>Project Links</h2>
+        <ul class="stack">
+          <li><a href="https://example.com">Project Name</a></li>
+        </ul>
+      </section>
+      <section class="side-block">
+        <h2>Contact</h2>
+        <ul class="contact-list">
+          <li><a href="mailto:email@example.com">email@example.com</a></li>
+          <li><a href="https://linkedin.com/in/example">linkedin.com/in/<wbr>example</a></li>
+        </ul>
+      </section>
+      <p class="sidebar-footer">Page 2 of 2</p>
+    </aside>
+  </div>
+
+</body>
+</html>

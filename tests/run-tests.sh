@@ -238,6 +238,9 @@ for ignored in \
   workspace/output/resume.pdf \
   workspace/output/resume.html \
   workspace/output/resume.md \
+  workspace/output/resume.png \
+  workspace/output/resume.txt \
+  workspace/output/resume-preview/page-1.png \
   workspace/input/candidate.pdf \
   workspace/input/candidate.md \
   workspace/job-descriptions/role.md \
@@ -382,6 +385,59 @@ for dir in $(skill_dirs); do
     fail "/$skill_name does not reference rules/cv.md" "CV behaviour would depend on AGENTS.md alone"
   fi
 done
+
+# ---------------------------------------------------------------------------
+group "PDF export pipeline"
+# ---------------------------------------------------------------------------
+
+if [ -x scripts/render-pdf.sh ]; then
+  pass "scripts/render-pdf.sh is executable"
+else
+  fail "scripts/render-pdf.sh is missing or not executable"
+fi
+
+if grep -q 'print-to-pdf' scripts/render-pdf.sh && grep -q 'pdftoppm' scripts/render-pdf.sh; then
+  pass "render-pdf.sh detects a renderer and exports page PNGs"
+else
+  fail "render-pdf.sh is missing print-to-pdf or pdftoppm QA"
+fi
+
+for template in templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html; do
+  if [ -s "$template" ]; then
+    pass "$template exists and is not empty"
+  else
+    fail "$template is missing or empty"
+  fi
+  if grep -q -- '--accent:' "$template" && grep -q -- '--heading:' "$template" && grep -q -- '--card-tint:' "$template" && grep -q -- '--sidebar-tint:' "$template"; then
+    pass "$template exposes shared palette tokens"
+  else
+    fail "$template is missing shared :root palette tokens"
+  fi
+done
+
+if grep -q '54.6mm' templates/fixed-sidebar.html && grep -q 'Page 2 of 2' templates/fixed-sidebar.html; then
+  pass "fixed-sidebar template keeps a continuing sidebar and page-2 marker"
+else
+  fail "fixed-sidebar template is missing sidebar geometry or page-2 continuation"
+fi
+
+if grep -q 'scripts/render-pdf.sh' "$canonical_skills/render-resume/SKILL.md" && grep -q 'pdftoppm' "$canonical_skills/render-resume/SKILL.md"; then
+  pass "/render-resume requires the PDF render and visual QA loop"
+else
+  fail "/render-resume does not require scripts/render-pdf.sh and PNG inspection"
+fi
+
+if grep -q 'palette' "$canonical_skills/design-resume-layout/SKILL.md" && grep -q 'workspace/profile/' "$canonical_skills/design-resume-layout/SKILL.md"; then
+  pass "/design-resume-layout recommends palettes from the candidate profile"
+else
+  fail "/design-resume-layout does not recommend profile-aware palettes"
+fi
+
+if grep -q 'Fixed Sidebar' references/layout-recipes.md && grep -q 'Sage and ink green' references/layout-recipes.md; then
+  pass "layout recipes document Fixed Sidebar and curated palettes"
+else
+  fail "layout recipes are missing Fixed Sidebar or curated palettes"
+fi
 
 # ---------------------------------------------------------------------------
 group "Test fixtures"

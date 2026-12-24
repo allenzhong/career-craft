@@ -40,4 +40,6 @@ When a job description is in play, also read `rules/tailoring.md`.
   extraction could not resolve as `[VERIFY: ...]` rather than guessing.
 - For visual output, generate semantic HTML/CSS that prints cleanly to A4 and keep
   the content usable without styling.
+- Export PDFs with `scripts/render-pdf.sh` and inspect every page before treating
+  the file as finished.
 - Markdown remains the editable source of truth; HTML/CSS is the presentation layer.

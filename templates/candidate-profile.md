@@ -28,6 +28,8 @@ not in this shared profile.
 - Target level:
 - Target market:
 - English variant: NZ / UK / US / other
+- Industry or sector:
+- Preferred visual tone:
 - Target job-description path(s):
 
 ## Confirmed evidence and stories
