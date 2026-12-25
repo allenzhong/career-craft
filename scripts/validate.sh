@@ -58,7 +58,7 @@ for skill_dir in "$canonical_skills"/*; do
   fi
 done
 
-for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html scripts/render-pdf.sh references/layout-recipes.md; do
+for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md rules/interview.md templates/candidate-profile.md templates/story-bank.md templates/interview-prep.md templates/resume-source.md templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html scripts/render-pdf.sh references/layout-recipes.md; do
   if [ ! -s "$project_dir/$required" ]; then
     echo "Missing required file: $required"
     status=1

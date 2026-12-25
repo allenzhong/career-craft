@@ -223,7 +223,7 @@ fi
 group "Workspace layout"
 # ---------------------------------------------------------------------------
 
-for workspace_dir in workspace/input workspace/output workspace/job-descriptions workspace/resumes workspace/profile; do
+for workspace_dir in workspace/input workspace/output workspace/job-descriptions workspace/resumes workspace/profile workspace/interview; do
   if [ -f "$workspace_dir/.gitkeep" ]; then
     pass "$workspace_dir/ is kept in git"
   else
@@ -244,7 +244,9 @@ for ignored in \
   workspace/input/candidate.pdf \
   workspace/input/candidate.md \
   workspace/job-descriptions/role.md \
-  workspace/profile/jane.md
+  workspace/profile/jane.md \
+  workspace/interview/stories.md \
+  workspace/interview/frontend-engineer-prep.md
 do
   if git check-ignore -q "$ignored" 2>/dev/null; then
     pass "$ignored is git-ignored"
@@ -259,7 +261,8 @@ for keep in \
   workspace/output/.gitkeep \
   workspace/job-descriptions/.gitkeep \
   workspace/resumes/.gitkeep \
-  workspace/profile/.gitkeep
+  workspace/profile/.gitkeep \
+  workspace/interview/.gitkeep
 do
   if git check-ignore -q "$keep" 2>/dev/null; then
     fail "$keep is git-ignored" "the folder will vanish on clone"
@@ -294,6 +297,12 @@ if grep -q 'rules/cv.md' AGENTS.md; then
   pass "AGENTS.md points CV tasks at rules/cv.md"
 else
   fail "AGENTS.md does not point CV tasks at rules/cv.md"
+fi
+
+if grep -q 'rules/interview.md' AGENTS.md; then
+  pass "AGENTS.md points interview tasks at rules/interview.md"
+else
+  fail "AGENTS.md does not point interview tasks at rules/interview.md"
 fi
 
 if grep -q 'Default CV architecture' AGENTS.md || grep -q 'ATS-friendly' AGENTS.md; then
@@ -362,7 +371,7 @@ else
   fail "README is missing the candidate profile template or workspace/profile/"
 fi
 
-for skill_name in import-resume tailor-to-jd audit-resume refine-full-resume write-cover-letter; do
+for skill_name in import-resume tailor-to-jd audit-resume refine-full-resume write-cover-letter story-bank interview-prep; do
   skill_file="$canonical_skills/$skill_name/SKILL.md"
   if grep -q 'templates/candidate-profile.md' "$skill_file"; then
     pass "/$skill_name offers a candidate profile update"
@@ -378,6 +387,8 @@ group "CV skills reference CV rules"
 for dir in $(skill_dirs); do
   skill_name="$(basename "$dir")"
   [ "$skill_name" = "build-profile" ] && continue
+  [ "$skill_name" = "story-bank" ] && continue
+  [ "$skill_name" = "interview-prep" ] && continue
   skill_file="$dir/SKILL.md"
   if grep -q 'rules/cv.md' "$skill_file"; then
     pass "/$skill_name references rules/cv.md"
@@ -385,6 +396,106 @@ for dir in $(skill_dirs); do
     fail "/$skill_name does not reference rules/cv.md" "CV behaviour would depend on AGENTS.md alone"
   fi
 done
+
+# ---------------------------------------------------------------------------
+group "Interview prep skills and rules"
+# ---------------------------------------------------------------------------
+
+if [ -s rules/interview.md ]; then
+  pass "rules/interview.md exists and is not empty"
+else
+  fail "rules/interview.md is missing or empty"
+fi
+
+for required_phrase in 'Zero fabrication' 'VERIFY' 'Pre-interview practice only' 'Coaching-first loop' 'we' 'workspace/interview/'; do
+  if grep -q "$required_phrase" rules/interview.md; then
+    pass "rules/interview.md mentions $required_phrase"
+  else
+    fail "rules/interview.md is missing '$required_phrase'"
+  fi
+done
+
+if grep -q 'AGENTS.md' rules/interview.md; then
+  pass "rules/interview.md points shared conventions at AGENTS.md"
+else
+  fail "rules/interview.md does not point shared conventions at AGENTS.md"
+fi
+
+if [ -s templates/story-bank.md ]; then
+  pass "templates/story-bank.md exists and is not empty"
+else
+  fail "templates/story-bank.md is missing or empty"
+fi
+
+for required_phrase in 'STAR' '90-second' '30-second' 'VERIFY' 'workspace/interview/stories.md'; do
+  if grep -q "$required_phrase" templates/story-bank.md; then
+    pass "story bank template mentions $required_phrase"
+  else
+    fail "story bank template is missing '$required_phrase'"
+  fi
+done
+
+if [ -s templates/interview-prep.md ]; then
+  pass "templates/interview-prep.md exists and is not empty"
+else
+  fail "templates/interview-prep.md is missing or empty"
+fi
+
+for required_phrase in 'strong' 'partial' 'not evidenced' 'VERIFY' 'workspace/interview/'; do
+  if grep -q "$required_phrase" templates/interview-prep.md; then
+    pass "interview prep template mentions $required_phrase"
+  else
+    fail "interview prep template is missing '$required_phrase'"
+  fi
+done
+
+for skill_name in story-bank interview-prep; do
+  skill_file="$canonical_skills/$skill_name/SKILL.md"
+  if [ -s "$skill_file" ]; then
+    pass "/$skill_name skill file exists"
+  else
+    fail "/$skill_name skill file is missing or empty"
+  fi
+  if grep -q 'rules/interview.md' "$skill_file"; then
+    pass "/$skill_name references rules/interview.md"
+  else
+    fail "/$skill_name does not reference rules/interview.md"
+  fi
+  if grep -q 'workspace/interview/' "$skill_file"; then
+    pass "/$skill_name writes under workspace/interview/"
+  else
+    fail "/$skill_name does not mention workspace/interview/"
+  fi
+  if grep -q 'rules/cv.md' "$skill_file"; then
+    fail "/$skill_name references rules/cv.md" "interview sessions should stay on rules/interview.md"
+  else
+    pass "/$skill_name stays off CV-only rules"
+  fi
+done
+
+if grep -q 'templates/story-bank.md' "$canonical_skills/story-bank/SKILL.md"; then
+  pass "/story-bank references the story bank template"
+else
+  fail "/story-bank does not reference templates/story-bank.md"
+fi
+
+if grep -q 'templates/interview-prep.md' "$canonical_skills/interview-prep/SKILL.md"; then
+  pass "/interview-prep references the interview prep template"
+else
+  fail "/interview-prep does not reference templates/interview-prep.md"
+fi
+
+if grep -q '/story-bank' README.md && grep -q '/interview-prep' README.md && grep -q 'workspace/interview/' README.md; then
+  pass "README documents the interview skills and private interview folder"
+else
+  fail "README is missing interview skills or workspace/interview/"
+fi
+
+if grep -q 'workspace/interview/' .gitignore; then
+  pass ".gitignore covers workspace/interview/"
+else
+  fail ".gitignore does not cover workspace/interview/"
+fi
 
 # ---------------------------------------------------------------------------
 group "PDF export pipeline"

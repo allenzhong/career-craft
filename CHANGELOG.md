@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.6 — Interview story bank and role prep
+
+- Added `rules/interview.md` for pre-interview coaching, zero fabrication, and
+  spoken-answer practice aimed at non-native English speakers.
+- Added `/story-bank` to turn confirmed profile or CV evidence into 6–8 STAR
+  stories saved privately under `workspace/interview/`.
+- Added `/interview-prep` to map a job description to confirmed stories, coach
+  gaps honestly, and write a role-specific prep plan.
+- Git-ignored candidate interview stories and prep plans in `workspace/interview/`.
+
 ## 1.5 — Long-CV pagination and overflow guard
 
 - Made `scripts/render-pdf.sh` measure fixed-height `.page` boxes and fail when a

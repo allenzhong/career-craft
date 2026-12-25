@@ -3,7 +3,7 @@
 ## Purpose
 
 Build the user's career-communication judgement, not dependence on a one-click
-rewrite. The same cycle applies to CV writing and, later, interview prep and
+rewrite. The same cycle applies to CV writing, interview prep, and later
 workplace English practice.
 
 ## Default interaction cycle
