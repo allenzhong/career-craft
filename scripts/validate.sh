@@ -58,7 +58,7 @@ for skill_dir in "$canonical_skills"/*; do
   fi
 done
 
-for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md templates/candidate-profile.md templates/resume-source.md templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html scripts/render-pdf.sh references/layout-recipes.md; do
+for required in AGENTS.md CLAUDE.md README.md rules/editorial-style.md rules/truthfulness.md rules/ats-and-layout.md rules/cv.md rules/interview.md templates/candidate-profile.md templates/story-bank.md templates/interview-prep.md templates/resume-source.md templates/ats-clean.html templates/professional-accent.html templates/modern-two-column.html templates/fixed-sidebar.html scripts/render-pdf.sh references/layout-recipes.md; do
   if [ ! -s "$project_dir/$required" ]; then
     echo "Missing required file: $required"
     status=1
@@ -77,6 +77,21 @@ if [ ! -x "$project_dir/scripts/render-pdf.sh" ]; then
   echo "scripts/render-pdf.sh must be executable"
   status=1
 fi
+
+story_bank_skill="$canonical_skills/story-bank/SKILL.md"
+story_bank_template="$project_dir/templates/story-bank.md"
+for required_phrase in 'STAR-L' 'Follow-up probes' 'Framing pivots' 'coverage audit' '5-line cue card' 'Level signal check' 'failure-learning' 'pushback-stakeholder'; do
+  if [ -f "$story_bank_skill" ] && ! grep -q "$required_phrase" "$story_bank_skill"; then
+    echo "story-bank skill is missing '$required_phrase'"
+    status=1
+  fi
+done
+for required_phrase in 'STAR-L' 'Follow-up probes' 'Framing pivots' 'Competency coverage matrix' '5-line cue card' 'Level signal check' 'incident-pressure' 'pushback-stakeholder'; do
+  if [ -f "$story_bank_template" ] && ! grep -q "$required_phrase" "$story_bank_template"; then
+    echo "story bank template is missing '$required_phrase'"
+    status=1
+  fi
+done
 
 if [ "$status" -eq 0 ]; then
   skill_count="$(find "$canonical_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"

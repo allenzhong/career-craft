@@ -7,7 +7,7 @@ A coaching-first career toolkit that interviews you before it writes, never fabr
 
 Career Craft helps you understand, practise, and improve how you present your experience. It diagnoses the writing, explains the principle, asks for the evidence that is actually yours, and only then helps refine the draft. Markdown stays the editable source of truth. HTML/CSS is the presentation layer.
 
-The same coaching foundation is meant to support later interview-prep and workplace-English practice. Those pillars are not in this release. The shared rules, optional candidate profile, and privacy defaults already are.
+Interview preparation now sits on the same coaching foundation: `/story-bank` turns confirmed experience into reusable STAR-L stories, and `/interview-prep` maps those stories to a target job description. Workplace-English practice is still later. The shared rules, optional candidate profile, and privacy defaults already cover all three.
 
 ![Four A4 CV layouts rendered from the same sample CV: ATS Clean, Professional Accent, Modern Two Column, and Fixed Sidebar](docs/assets/layouts-showcase.png)
 
@@ -75,8 +75,12 @@ On Windows, Git may check the `.claude/skills` symlink out as a plain text file 
 | `/render-resume` | Produce print-ready HTML/CSS and a verified A4 PDF using a selected layout system |
 | `/write-cover-letter` | Draft a targeted cover letter grounded in resume evidence |
 | `/shorten-text` | Reduce content to a requested length while preserving meaning |
+| `/story-bank` | Coach confirmed experience into a reusable bank of STAR-L interview stories |
+| `/interview-prep` | Map a job description to confirmed stories and write a targeted prep plan |
 
-A typical learning path is `/import-resume` → `/build-profile` → `/audit-resume` → `/coach-experience-writing` → `/refine-personal-statement` → `/tailor-to-jd` → `/refine-full-resume` → `/restructure-resume` → `/design-resume-layout` → `/render-resume`. Then run `bash scripts/render-pdf.sh` and inspect every page PNG before submission.
+A typical CV path is `/import-resume` → `/build-profile` → `/audit-resume` → `/coach-experience-writing` → `/refine-personal-statement` → `/tailor-to-jd` → `/refine-full-resume` → `/restructure-resume` → `/design-resume-layout` → `/render-resume`. Then run `bash scripts/render-pdf.sh` and inspect every page PNG before submission.
+
+For interview practice, run `/story-bank` after the profile or CV is confirmed, then `/interview-prep` against a job description. Stories and prep plans stay in `workspace/interview/` and are git-ignored.
 
 ## Starting from a PDF
 
@@ -126,7 +130,7 @@ Fixed-height `.page` layouts (Fixed Sidebar and Modern Two Column) are measured 
 
 ## Privacy
 
-Candidate resumes, job descriptions, profiles, and generated drafts are private. `.gitignore` keeps `workspace/input/`, `workspace/resumes/`, `workspace/job-descriptions/`, `workspace/profile/`, and `workspace/output/` out of git, including generated HTML, PDFs, PNG previews, and text dumps. The keep-files remain so those folders survive a clone.
+Candidate resumes, job descriptions, profiles, interview stories, prep plans, and generated drafts are private. `.gitignore` keeps `workspace/input/`, `workspace/resumes/`, `workspace/job-descriptions/`, `workspace/profile/`, `workspace/interview/`, and `workspace/output/` out of git, including generated HTML, PDFs, PNG previews, and text dumps. The keep-files remain so those folders survive a clone.
 
 <details>
 <summary>Repository layout</summary>
@@ -138,7 +142,7 @@ CLAUDE.md                   One-line Claude Code shim that loads AGENTS.md
 .claude/skills              Compatibility symlink to ../.agents/skills
 rules/                      Shared coaching rules and CV-specific editorial rules
 references/                 Detailed checklists and layout recipes
-templates/                  Starter resume, candidate profile, and HTML/CSS templates
+templates/                  Starter resume, candidate profile, interview formats, and HTML/CSS templates
 examples/                   Before-and-after examples
 docs/assets/                README layout and palette showcases
 scripts/                    Project validation and deterministic PDF export
@@ -147,6 +151,7 @@ workspace/input/            Source resumes and notes (git-ignored)
 workspace/job-descriptions/ Target job descriptions (git-ignored)
 workspace/resumes/          Imported Markdown resumes (git-ignored)
 workspace/profile/          Optional candidate profiles (git-ignored)
+workspace/interview/        STAR-L stories and role prep plans (git-ignored)
 workspace/output/           Generated drafts, HTML, PDFs, and page previews (git-ignored)
 ```
 

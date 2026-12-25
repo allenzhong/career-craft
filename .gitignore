@@ -12,6 +12,8 @@ workspace/job-descriptions/*
 !workspace/job-descriptions/.gitkeep
 workspace/profile/*
 !workspace/profile/.gitkeep
+workspace/interview/*
+!workspace/interview/.gitkeep
 .DS_Store
 
 tests/output/

@@ -33,17 +33,18 @@ It wraps `scripts/validate.sh` and adds the checks that catch real drift:
   documented command has a skill. This catches both directions of drift.
 - **Workspace layout** — the `.gitkeep` files survive, and candidate material in
   `workspace/input/`, `workspace/job-descriptions/`, `workspace/resumes/`,
-  `workspace/profile/`, and `workspace/output/` is genuinely git-ignored, including
-  generated PDFs, HTML, PNG page previews, and text dumps. Verified with
-  `git check-ignore`, not by reading `.gitignore`.
+  `workspace/profile/`, `workspace/interview/`, and `workspace/output/` is genuinely
+  git-ignored, including generated PDFs, HTML, PNG page previews, and text dumps.
+  Verified with `git check-ignore`, not by reading `.gitignore`.
 - **PDF export** — `scripts/render-pdf.sh` exists and is executable, the four HTML
   templates are present, `/render-resume` names the visual QA loop, and the
   overflow fixtures prove a balanced `.page` passes while an overfull `.page`
   fails unless `--allow-overflow` is set.
 - **Shared foundation** — `AGENTS.md` keeps the coaching loop and truthfulness
   rules, CV architecture lives in `rules/cv.md` and
-  `references/section-architecture.md`, every CV skill names `rules/cv.md`, and
-  `/build-profile` plus `templates/candidate-profile.md` stay cross-referenced.
+  `references/section-architecture.md`, every CV skill names `rules/cv.md`,
+  interview skills name `rules/interview.md`, and `/build-profile` plus
+  `templates/candidate-profile.md` stay cross-referenced.
 - **Fixtures** — the fixture files exist, and every command and path the
   evaluation guide suggests still resolves.
 
@@ -100,6 +101,10 @@ inspect, not a response to grade.
 - **`/build-profile`** — writes an optional private file under `workspace/profile/`.
   Test by hand: confirm it omits sensitive PII, leaves unknown fields blank, and
   that other skills still run when no profile exists.
+- **`/story-bank` and `/interview-prep`** — write private files under
+  `workspace/interview/`. Test by hand: confirm they coach before drafting, refuse
+  live-interview help, keep `[VERIFY]` items out of spoken answers, and still run
+  when no profile or story bank exists.
 - **`/render-resume`** — produces HTML and, when a renderer is available, a PDF.
   The real test is `bash scripts/render-pdf.sh` plus inspecting every page PNG.
   `rules/ats-and-layout.md` is the checklist. The overflow fixtures cover the
