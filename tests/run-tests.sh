@@ -427,7 +427,7 @@ else
   fail "templates/story-bank.md is missing or empty"
 fi
 
-for required_phrase in 'STAR' '90-second' '30-second' 'VERIFY' 'workspace/interview/stories.md'; do
+for required_phrase in 'STAR-L' '90-second' '30-second' 'VERIFY' 'workspace/interview/stories.md' 'Follow-up probes' 'Framing pivots' 'Competency coverage matrix' '5-line cue card' 'Level signal check' 'incident-pressure' 'pushback-stakeholder' 'Learning'; do
   if grep -q "$required_phrase" templates/story-bank.md; then
     pass "story bank template mentions $required_phrase"
   else
@@ -478,6 +478,14 @@ if grep -q 'templates/story-bank.md' "$canonical_skills/story-bank/SKILL.md"; th
 else
   fail "/story-bank does not reference templates/story-bank.md"
 fi
+
+for required_phrase in 'STAR-L' 'Follow-up probes' 'Framing pivots' 'coverage audit' '5-line cue card' 'Level signal check' 'failure-learning' 'pushback-stakeholder' 'incident-pressure' 'Do not write'; do
+  if grep -q "$required_phrase" "$canonical_skills/story-bank/SKILL.md"; then
+    pass "/story-bank mentions $required_phrase"
+  else
+    fail "/story-bank is missing '$required_phrase'"
+  fi
+done
 
 if grep -q 'templates/interview-prep.md' "$canonical_skills/interview-prep/SKILL.md"; then
   pass "/interview-prep references the interview prep template"

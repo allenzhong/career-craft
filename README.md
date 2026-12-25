@@ -7,7 +7,7 @@ A coaching-first career toolkit that interviews you before it writes, never fabr
 
 Career Craft helps you understand, practise, and improve how you present your experience. It diagnoses the writing, explains the principle, asks for the evidence that is actually yours, and only then helps refine the draft. Markdown stays the editable source of truth. HTML/CSS is the presentation layer.
 
-Interview preparation now sits on the same coaching foundation: `/story-bank` turns confirmed experience into reusable STAR stories, and `/interview-prep` maps those stories to a target job description. Workplace-English practice is still later. The shared rules, optional candidate profile, and privacy defaults already cover all three.
+Interview preparation now sits on the same coaching foundation: `/story-bank` turns confirmed experience into reusable STAR-L stories, and `/interview-prep` maps those stories to a target job description. Workplace-English practice is still later. The shared rules, optional candidate profile, and privacy defaults already cover all three.
 
 ![Four A4 CV layouts rendered from the same sample CV: ATS Clean, Professional Accent, Modern Two Column, and Fixed Sidebar](docs/assets/layouts-showcase.png)
 
@@ -75,7 +75,7 @@ On Windows, Git may check the `.claude/skills` symlink out as a plain text file 
 | `/render-resume` | Produce print-ready HTML/CSS and a verified A4 PDF using a selected layout system |
 | `/write-cover-letter` | Draft a targeted cover letter grounded in resume evidence |
 | `/shorten-text` | Reduce content to a requested length while preserving meaning |
-| `/story-bank` | Coach confirmed experience into a reusable bank of STAR interview stories |
+| `/story-bank` | Coach confirmed experience into a reusable bank of STAR-L interview stories |
 | `/interview-prep` | Map a job description to confirmed stories and write a targeted prep plan |
 
 A typical CV path is `/import-resume` → `/build-profile` → `/audit-resume` → `/coach-experience-writing` → `/refine-personal-statement` → `/tailor-to-jd` → `/refine-full-resume` → `/restructure-resume` → `/design-resume-layout` → `/render-resume`. Then run `bash scripts/render-pdf.sh` and inspect every page PNG before submission.
@@ -151,7 +151,7 @@ workspace/input/            Source resumes and notes (git-ignored)
 workspace/job-descriptions/ Target job descriptions (git-ignored)
 workspace/resumes/          Imported Markdown resumes (git-ignored)
 workspace/profile/          Optional candidate profiles (git-ignored)
-workspace/interview/        STAR stories and role prep plans (git-ignored)
+workspace/interview/        STAR-L stories and role prep plans (git-ignored)
 workspace/output/           Generated drafts, HTML, PDFs, and page previews (git-ignored)
 ```
 

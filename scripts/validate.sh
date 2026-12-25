@@ -78,6 +78,21 @@ if [ ! -x "$project_dir/scripts/render-pdf.sh" ]; then
   status=1
 fi
 
+story_bank_skill="$canonical_skills/story-bank/SKILL.md"
+story_bank_template="$project_dir/templates/story-bank.md"
+for required_phrase in 'STAR-L' 'Follow-up probes' 'Framing pivots' 'coverage audit' '5-line cue card' 'Level signal check' 'failure-learning' 'pushback-stakeholder'; do
+  if [ -f "$story_bank_skill" ] && ! grep -q "$required_phrase" "$story_bank_skill"; then
+    echo "story-bank skill is missing '$required_phrase'"
+    status=1
+  fi
+done
+for required_phrase in 'STAR-L' 'Follow-up probes' 'Framing pivots' 'Competency coverage matrix' '5-line cue card' 'Level signal check' 'incident-pressure' 'pushback-stakeholder'; do
+  if [ -f "$story_bank_template" ] && ! grep -q "$required_phrase" "$story_bank_template"; then
+    echo "story bank template is missing '$required_phrase'"
+    status=1
+  fi
+done
+
 if [ "$status" -eq 0 ]; then
   skill_count="$(find "$canonical_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"
   compat_count="$(find "$compat_skills/" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')"

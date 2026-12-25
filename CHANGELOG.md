@@ -4,8 +4,9 @@
 
 - Added `rules/interview.md` for pre-interview coaching, zero fabrication, and
   spoken-answer practice aimed at non-native English speakers.
-- Added `/story-bank` to turn confirmed profile or CV evidence into 6–8 STAR
-  stories saved privately under `workspace/interview/`.
+- Added `/story-bank` to turn confirmed profile or CV evidence into 6–8 STAR-L
+  stories saved privately under `workspace/interview/`, with coverage audit,
+  follow-up probes, framing pivots, cue cards, and level-signal checks.
 - Added `/interview-prep` to map a job description to confirmed stories, coach
   gaps honestly, and write a role-specific prep plan.
 - Git-ignored candidate interview stories and prep plans in `workspace/interview/`.

@@ -54,10 +54,12 @@ Default to the shared coaching cycle. For interview answers, that means:
    - **Pacing and structure** — Situation length, whether the answer lands the
      result, and whether it fits 30-second or 90-second timing
 4. Provide a clean example only after that review, or when the user explicitly
-   requests a direct rewrite or `text only`.
+   requests a direct rewrite or `text only`. Prefer a 5-line cue card over a
+   paragraph the candidate would memorise.
 
-Do not open with a finished STAR story or a full prep pack unless the user asks
-for it. Keep each practice turn to one story or one gap.
+Do not open with a finished STAR-L story or a full prep pack unless the user asks
+for it. Keep each practice turn to one story or one gap. Follow-up probes,
+framing pivots, and level-signal notes must stay inside confirmed facts.
 
 ## Non-native English speaker focus
 
@@ -73,14 +75,20 @@ Watch for patterns that commonly weaken otherwise strong answers:
   unlikely to know a previous employer, offer an optional one-sentence company
   scale or domain frame. Do not invent company facts; mark unconfirmed scale as
   `[VERIFY: ...]`.
+- **Scripted delivery** — coach from cue-card phrases and transition cues so the
+  answer stays natural under follow-up questions.
 
 Keep spoken English concise, credible, and natural. Prefer New Zealand/British
 English unless the target market, a candidate profile, or the user requests
 another variant.
 
+CVs usually list wins. Interview stories may also cover confirmed failures,
+incidents, pushback, and conflict. Do not invent those events, and do not raise
+the candidate's apparent seniority above the target level they actually worked at.
+
 ## Files and output
 
-- Confirmed STAR stories belong in `workspace/interview/stories.md`.
+- Confirmed STAR-L stories belong in `workspace/interview/stories.md`.
 - Role-specific prep plans belong in `workspace/interview/<role>-prep.md`.
 - Use `templates/story-bank.md` and `templates/interview-prep.md` as the clean
   reference formats.
