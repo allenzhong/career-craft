@@ -353,6 +353,46 @@ for required_phrase in 'Resume file path' 'Target role' 'English variant' 'VERIF
   fi
 done
 
+for required_section in \
+  '## Privacy' \
+  '## Identity and targets' \
+  '## Confirmed evidence and stories' \
+  '## Unresolved verification items' \
+  '## Communication and English goals' \
+  '## Notes' \
+  '## Who I am and what shaped me' \
+  '## Signature strengths (evidence-backed)' \
+  '## Working style and best-fit environment' \
+  '## Authentic positioning'
+do
+  if grep -q "$required_section" templates/candidate-profile.md; then
+    pass "candidate profile template keeps $required_section"
+  else
+    fail "candidate profile template is missing '$required_section'"
+  fi
+done
+
+for required_phrase in \
+  'Individual craft' \
+  'Team collaboration' \
+  'Communication and coordination' \
+  'Ownership and leadership' \
+  'strong communicator' \
+  'team player' \
+  'passionate' \
+  'fast learner' \
+  'detail-oriented' \
+  'self-starter' \
+  'confirmed experience anchor' \
+  'degrade gracefully'
+do
+  if grep -q "$required_phrase" templates/candidate-profile.md; then
+    pass "candidate profile template mentions $required_phrase"
+  else
+    fail "candidate profile template is missing '$required_phrase'"
+  fi
+done
+
 if grep -q 'templates/candidate-profile.md' "$canonical_skills/build-profile/SKILL.md"; then
   pass "/build-profile references the candidate profile template"
 else
@@ -364,6 +404,29 @@ if grep -q 'workspace/profile/' "$canonical_skills/build-profile/SKILL.md"; then
 else
   fail "/build-profile does not mention workspace/profile/"
 fi
+
+for required_phrase in \
+  'quick mode' \
+  'deep discovery mode' \
+  '3–4 lightweight conversational rounds' \
+  '2–3 sharp, concrete questions' \
+  'What shapes you' \
+  'Individual craft' \
+  'Team collaboration' \
+  'Communication and coordination' \
+  'Energy and best-fit environment' \
+  'strong communicator' \
+  'team player' \
+  'confirmed experience anchor' \
+  'degrade gracefully' \
+  'bank details'
+do
+  if grep -q "$required_phrase" "$canonical_skills/build-profile/SKILL.md"; then
+    pass "/build-profile mentions $required_phrase"
+  else
+    fail "/build-profile is missing '$required_phrase'"
+  fi
+done
 
 if grep -q 'templates/candidate-profile.md' README.md && grep -q 'workspace/profile/' README.md; then
   pass "README documents the profile template and runtime folder"
